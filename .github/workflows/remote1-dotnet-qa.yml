@@ -64,6 +64,23 @@ jobs:
           }
       - name: Compile five Remote 1 .NET native QA binaries
         run: ./tools/build-release.ps1 -Version '0.6.40'
+      - name: Validate common product identity and version on five Windows binaries
+        run: |
+          $names = @('DaikiRemoteAgent.exe','DaikiReadTools.exe','DaikiFileTransfer.exe','DaikiScreenHost.exe','DaikiChromeBridge.exe')
+          $versions = @()
+          foreach ($name in $names) {
+            $info = (Get-Item (Join-Path .artifacts/unsigned $name)).VersionInfo
+            if ($info.ProductName -cne 'Daiki Remote') {
+              throw "Incorrect product name on $name : $($info.ProductName)"
+            }
+            if (-not $info.ProductVersion -or $info.ProductVersion -notmatch '^0\\.6\\.40(\\.|$)') {
+              throw "Unexpected product version on $name : $($info.ProductVersion)"
+            }
+            $versions += $info.ProductVersion
+          }
+          if (@($versions | Select-Object -Unique).Count -ne 1) {
+            throw 'All five Remote 1 EXEs must share identical ProductVersion metadata.'
+          }
       - name: Assert incomplete build is never mislabeled as full installer
         run: |
           $five = @('DaikiRemoteAgent.exe','DaikiReadTools.exe','DaikiFileTransfer.exe','DaikiScreenHost.exe','DaikiChromeBridge.exe')
