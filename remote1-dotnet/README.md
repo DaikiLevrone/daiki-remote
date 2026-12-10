@@ -1,4 +1,4 @@
-> **Incomplete source preview, unsigned.** Contains four buildable .NET Remote 1 components and the JavaScript Chrome extension. The native messaging executable source (DaikiChromeBridge.exe) and a complete installable, source-identical production release are **not** included. This is NOT eligible to be treated as the full signing payload. Production installation must remain unchanged.
+> **Source-buildable unsigned QA preview, not production-ready.** Five Windows Native AOT executable source projects, the Chrome JavaScript extension, and owner-authorized native messaging host are now included. The native host's authentication and framing were tested against the installed legacy CLI, but a full clean install, enrollment, Chrome UI integration, update, uninstall, Windows 11 Smart App Control, SignPath signing and third-party rights review still require validation. Production installation must remain unchanged.
 
 # Daiki Remote MCP
 
@@ -40,7 +40,7 @@ pwsh -File tools/check-public-source.ps1
 pwsh -File tools/build-release.ps1
 ```
 
-The source build emits four EXEs, a SHA-256 manifest and an archive under
+The source build emits five EXEs, 18 Chrome extension files, a SHA-256 manifest and an unsigned QA archive under
 `.artifacts/`. GitHub Actions runs the same commands on a Windows-hosted runner.
 No token or signing credential is required for the unsigned build.
 

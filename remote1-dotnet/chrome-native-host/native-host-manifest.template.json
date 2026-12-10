@@ -1,0 +1,9 @@
+{
+  "name": "dev.daiki.remote_chrome",
+  "description": "Daiki Remote 1 Chrome native messaging host for explicitly authorized devices",
+  "path": "__ABSOLUTE_SIGNED_CHROME_HOST_EXE__",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://__EXTENSION_ID__/"
+  ]
+}

@@ -5,3 +5,6 @@
 *.dll
 *.pdb
 *.zip
+
+__pycache__/
+*.pyc
