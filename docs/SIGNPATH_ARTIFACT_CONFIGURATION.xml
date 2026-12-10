@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SignPath Foundation artifact configuration proposal; not approved or activated.
+     Only executable and current safe registration components from Daiki Remote 1.
+     The legacy Vercel-download installer/updater scripts are not in this
+     signing payload until they are replaced by an audited source-built installer.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="DaikiRemoteAgent.exe"><authenticode-sign/></pe-file>
+    <pe-file path="DaikiReadTools.exe"><authenticode-sign/></pe-file>
+    <pe-file path="DaikiFileTransfer.exe"><authenticode-sign/></pe-file>
+    <pe-file path="DaikiScreenHost.exe"><authenticode-sign/></pe-file>
+    <pe-file path="DaikiChromeBridge.exe"><authenticode-sign/></pe-file>
+    <powershell-file path="register-chrome-native-host.ps1"><authenticode-sign/></powershell-file>
+  </zip-file>
+</artifact-configuration>
