@@ -11,9 +11,9 @@ The prescribed acknowledgment **after approval** is: “Free code signing provid
 - Signing approver: [@DaikiLevrone](https://github.com/DaikiLevrone), subject to approval and role setup in SignPath.
 - Contributors and approvers must use GitHub and SignPath multifactor authentication. Account-level MFA status has not been independently verified.
 
-## Unified product-family signing scope
+## Daiki Remote 1 (MCP) signing scope only
 
-This application is intended to cover both maintained **Daiki Remote 1 (MCP)** and **Daiki Remote 2 (Personal)**, including their agent, helpers, desktop GUI, and supported installer/updater components **only after each component is built from publicly reviewable maintainer-controlled source with verified provenance**. The present four-binary QA release is incomplete and unsigned. See [the complete signing scope and acceptance gates](docs/SIGNPATH_FULL_SUITE_SCOPE.md) and [the installer verification results](docs/INSTALLER_VERIFICATION.md). Vercel installers are distribution endpoints, not automatically SignPath-trusted sources or signed release artifacts.
+This application is intended to cover **only Daiki Remote 1 (MCP)** and its source-built Windows components: agent, ReadTools, file transfer, screen host, **Chrome Bridge**, authorized installer, updater and essential supporting files. No other edition is included in the signing request. **Chrome Bridge functionality is mandatory** and must pass integration QA before an installer is published. The current four-binary GitHub QA release is incomplete and unsigned; it is **not** the production Remote 1 installer. See [the current Remote 1 signing scope and release gates](docs/REMOTE1_SIGNING_SCOPE.md) and [installer verification](docs/INSTALLER_VERIFICATION.md). A Vercel installation script alone does not establish publicly auditable source provenance or Authenticode signing.
 
 ## Source-to-release integrity
 
