@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup>
     <Product>Daiki Remote</Product>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Company>Daiki Remote contributors</Company>
     <Authors>Daiki Remote contributors</Authors><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><PublishAot>true</PublishAot><InvariantGlobalization>true</InvariantGlobalization><OptimizationPreference>Size</OptimizationPreference></PropertyGroup>
 <ItemGroup><PackageReference Include="System.Drawing.Common" Version="10.0.0"/></ItemGroup>

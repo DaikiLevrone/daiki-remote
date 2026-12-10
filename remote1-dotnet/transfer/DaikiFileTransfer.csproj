@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Product>Daiki Remote</Product>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Company>Daiki Remote contributors</Company>
     <Authors>Daiki Remote contributors</Authors>
     <OutputType>Exe</OutputType>

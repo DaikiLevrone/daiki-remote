@@ -1,7 +1,8 @@
-﻿# SignPath Foundation artifact configuration â€” Remote 1 (draft)
+# SignPath Foundation artifact configuration â€” Remote 1 (draft)
 
 **NOT ACCEPTED.** This XML is a proposed artifact configuration based on the [official SignPath ZIP/PE/PowerShell example](https://docs.signpath.io/artifact-configuration/examples), not an activated SignPath project.
 
+- All five .NET project files explicitly set the common product name and disable automatic Git commit suffixes in the Windows ProductVersion. The SignPath XML proposal enforces matching ProductName, ProductVersion and FileVersion using a required version parameter passed by GitHub Actions.
 - [XML proposal](SIGNPATH_ARTIFACT_CONFIGURATION.xml) describes **five Windows EXEs** and the **owner-authorized Chrome native-host registration script** in one ZIP. Each is submitted for individual Authenticode signing.
 - The existing Vercel downloader/update scripts currently refer to separate private distribution bytes; **do not sign or present those scripts as the vetted new installer** until they are rebuilt around public, source-derived signed payloads.
 - GitHub Actions must upload a **signing-only ZIP** with precisely these six entries; the source-built *QA bundle* remains separate and does not turn into a trusted release merely by running a build.

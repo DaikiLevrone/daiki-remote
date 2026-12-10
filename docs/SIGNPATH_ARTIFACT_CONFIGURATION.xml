@@ -5,12 +5,15 @@
      signing payload until they are replaced by an audited source-built installer.
 -->
 <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
   <zip-file>
-    <pe-file path="DaikiRemoteAgent.exe"><authenticode-sign/></pe-file>
-    <pe-file path="DaikiReadTools.exe"><authenticode-sign/></pe-file>
-    <pe-file path="DaikiFileTransfer.exe"><authenticode-sign/></pe-file>
-    <pe-file path="DaikiScreenHost.exe"><authenticode-sign/></pe-file>
-    <pe-file path="DaikiChromeBridge.exe"><authenticode-sign/></pe-file>
+    <pe-file path="DaikiRemoteAgent.exe" product-name="Daiki Remote" product-version="${version}" file-version="${version}"><authenticode-sign/></pe-file>
+    <pe-file path="DaikiReadTools.exe" product-name="Daiki Remote" product-version="${version}" file-version="${version}"><authenticode-sign/></pe-file>
+    <pe-file path="DaikiFileTransfer.exe" product-name="Daiki Remote" product-version="${version}" file-version="${version}"><authenticode-sign/></pe-file>
+    <pe-file path="DaikiScreenHost.exe" product-name="Daiki Remote" product-version="${version}" file-version="${version}"><authenticode-sign/></pe-file>
+    <pe-file path="DaikiChromeBridge.exe" product-name="Daiki Remote" product-version="${version}" file-version="${version}"><authenticode-sign/></pe-file>
     <powershell-file path="register-chrome-native-host.ps1"><authenticode-sign/></powershell-file>
   </zip-file>
 </artifact-configuration>
