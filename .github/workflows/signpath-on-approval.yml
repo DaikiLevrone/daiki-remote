@@ -1,9 +1,9 @@
-name: SignPath request (manual; only after acceptance)
+name: SignPath Remote 1 MCP (manual, Foundation approval required)
 on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Audited protected tag, such as v0.1.0'
+        description: 'Reviewed protected production tag, e.g. v0.6.40 (NOT QA tag)'
         required: true
         type: string
 
@@ -11,73 +11,101 @@ permissions:
   contents: read
   actions: read
 
+concurrency:
+  group: signpath-remote1-mcp
+  cancel-in-progress: false
+
 jobs:
   build-and-submit:
-    runs-on: windows-latest
-    timeout-minutes: 55
+    runs-on: windows-2022
+    timeout-minutes: 90
     environment: signpath-release
-    steps:
-      - name: Confirm immutable release tag format
+    defaults:
+      run:
         shell: pwsh
+    steps:
+      - name: Require stable production version and approved signing configuration
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           if ($env:RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
-            throw 'Signing requires a versioned release tag.'
+            throw 'SignPath production releases require a stable reviewed vX.Y.Z tag; QA tags are forbidden.'
           }
-      - name: Checkout audited release
+      - name: Checkout immutable reviewed tag
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.release_tag }}
           persist-credentials: false
-      - name: Block signing until complete Remote 1 MCP source is auditable
-        shell: pwsh
+      - name: Fail closed until full production release has been approved
         run: |
-          $required = @('DaikiRemoteAgent.exe', 'DaikiReadTools.exe', 'DaikiFileTransfer.exe', 'DaikiScreenHost.exe', 'DaikiChromeBridge.exe')
-          $path = 'release/remote1-artifacts.json'
-          if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
-            throw 'Signing is disabled: complete Remote 1 MCP provenance/Chrome Bridge artifact manifest is not published.'
+          $release = 'release/remote1-artifacts.json'
+          if (-not (Test-Path -LiteralPath $release -PathType Leaf)) {
+            throw 'Signing blocked: Remote 1 production provenance and clean-install QA gate missing.'
           }
-          $manifest = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
-          $listed = @($manifest.executables)
-          if ($listed.Count -ne $required.Count) {
-            throw 'Remote 1 artifact manifest must list exactly the five production executables.'
+          $manifest = Get-Content -LiteralPath $release -Raw | ConvertFrom-Json
+          $required = @('DaikiRemoteAgent.exe','DaikiReadTools.exe','DaikiFileTransfer.exe','DaikiScreenHost.exe','DaikiChromeBridge.exe')
+          if ($manifest.version -cne $env:RELEASE_TAG) {
+            throw 'Reviewed release version does not match requested tag.'
           }
-          foreach ($name in $required) {
-            if ($listed -cnotcontains $name) { throw "Missing Remote 1 signing component: $name" }
+          if (@($manifest.executables).Count -ne $required.Count) {
+            throw 'Complete five-executable release manifest required.'
           }
-      - name: Scan repository for secret patterns
-        shell: pwsh
-        run: |
-          python tools/scan-secrets.py --source . --output "$env:RUNNER_TEMP\daiki-secret-scan.json"
-      - name: Install Rust MSVC
-        uses: dtolnay/rust-toolchain@stable
-      - name: Test release source
-        run: cargo test --workspace --exclude daiki-installer --locked
-      - name: Build release
+          foreach ($file in $required) {
+            if (@($manifest.executables) -cnotcontains $file) { throw "Missing signed product component: $file" }
+          }
+          if ($manifest.clean_install_qa_passed -ne $true -or $manifest.chrome_ui_qa_passed -ne $true) {
+            throw 'Explicit clean install and Chrome integration QA approval missing.'
+          }
         env:
-          DAIKI_HUB_HOST: ${{ vars.DAIKI_HUB_HOST || 'example.invalid' }}
-          DAIKI_PERSONAL_WSS_ENDPOINT: ${{ vars.DAIKI_PERSONAL_WSS_ENDPOINT || 'wss://example.invalid/remote' }}
-          DAIKI_SCREEN_RELAY_DOMAIN: ${{ vars.DAIKI_SCREEN_RELAY_DOMAIN || '.example.invalid' }}
-        run: cargo build --workspace --exclude daiki-installer --release --locked
-      - name: Assemble unsigned source-provenanced artifact
-        shell: pwsh
+          RELEASE_TAG: ${{ inputs.release_tag }}
+      - name: Scan public source for credentials
+        run: python tools/scan-secrets.py --source . --output "$env:RUNNER_TEMP\daiki-secret-scan.json"
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Verify public Remote 1 source
+        run: ./remote1-dotnet/tools/check-public-source.ps1 -Root remote1-dotnet
+      - name: Restore all five Windows executable projects
+        run: |
+          foreach ($project in @(
+            'agent/DaikiRemoteAgent.csproj',
+            'readtools/DaikiReadTools.csproj',
+            'transfer/DaikiFileTransfer.csproj',
+            'screenhost/DaikiScreenHost.csproj',
+            'chrome-native-host/DaikiChromeBridge.csproj'
+          )) {
+            dotnet restore (Join-Path remote1-dotnet $project) --runtime win-x64 --force-evaluate
+            if ($LASTEXITCODE -ne 0) { throw "Restore failed: $project" }
+          }
+      - name: Build the complete Remote 1 source-derived unsigned artifact
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          $version = $env:RELEASE_TAG.Substring(1)
+          ./remote1-dotnet/tools/build-release.ps1 -Version $version
+      - name: Verify package SHA-256 and isolated install staging
+        run: ./remote1-dotnet/installer/verify-release-package.ps1 -PackageRoot remote1-dotnet/.artifacts/unsigned -SandboxCopy
+      - name: Verify Chrome native messaging authorization protocol
+        run: python remote1-dotnet/tools/qa-native-host.py remote1-dotnet/.artifacts/unsigned/DaikiChromeBridge.exe
+      - name: Assemble complete five-component signing payload
         run: |
           New-Item -ItemType Directory -Path dist -Force | Out-Null
-          $bins = @('DaikiRemoteAgent.exe','DaikiReadTools.exe','DaikiFileTransfer.exe','DaikiScreenHost.exe','DaikiChromeBridge.exe')
-          foreach ($name in $bins) {
-            $source = Join-Path target/release $name
-            if (-not (Test-Path $source)) { throw "Missing $name" }
-            Copy-Item $source dist/$name
+          Copy-Item -Path 'remote1-dotnet/.artifacts/unsigned/*' -Destination dist -Recurse
+          $required = @('DaikiRemoteAgent.exe','DaikiReadTools.exe','DaikiFileTransfer.exe','DaikiScreenHost.exe','DaikiChromeBridge.exe')
+          foreach ($name in $required) {
+            if (-not (Test-Path (Join-Path dist $name))) { throw "Missing release binary $name" }
           }
-      - name: Upload GitHub Actions unsigned artifact
+          if (@(Get-ChildItem 'dist/chrome-extension' -File).Count -ne 18) { throw 'Chrome extension incomplete' }
+      - name: Upload unsigned source-provenanced artifact
         id: unsigned
         uses: actions/upload-artifact@v4
         with:
-          name: daiki-for-signpath
-          path: dist/*.exe
+          name: daiki-remote1-five-components-for-signpath
+          path: dist/**
           if-no-files-found: error
-      - name: SignPath submission - manual approval still required
+          retention-days: 14
+      - name: Submit to SignPath (requires Foundation acceptance and release-by-release approval)
         uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -88,25 +116,21 @@ jobs:
           github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
           wait-for-completion: true
           output-artifact-directory: signed
-      - name: Verify signed executables
-        shell: pwsh
+      - name: Reject signed output without all five valid Authenticode signatures
         run: |
-          $executables = @(Get-ChildItem signed -Recurse -Filter *.exe)
           $required = @('DaikiRemoteAgent.exe','DaikiReadTools.exe','DaikiFileTransfer.exe','DaikiScreenHost.exe','DaikiChromeBridge.exe')
-          if ($executables.Count -ne $required.Count) { throw 'The full five-component Remote 1 MCP release must be signed.' }
+          $actual = @(Get-ChildItem -LiteralPath signed -Filter *.exe -File -Recurse)
+          if ($actual.Count -ne $required.Count) { throw 'All five Remote 1 components must be signed.' }
           foreach ($name in $required) {
-            if (@($executables | Where-Object { $_.Name -ceq $name }).Count -ne 1) {
-              throw "Missing signed Remote 1 MCP component: $name"
-            }
+            $matches = @($actual | Where-Object { $_.Name -ceq $name })
+            if ($matches.Count -ne 1) { throw "Missing signed executable $name" }
+            $sig = Get-AuthenticodeSignature -LiteralPath $matches[0].FullName
+            if ($sig.Status -ne 'Valid') { throw "Signer verification failed for $name" }
           }
-          foreach ($file in $executables) {
-            $signature = Get-AuthenticodeSignature -LiteralPath $file.FullName
-            if ($signature.Status -ne 'Valid') { throw "Invalid signature for $($file.Name): $($signature.Status)" }
-          }
-      - name: Upload validated signed results
+      - name: Upload signed verified artifacts only
         uses: actions/upload-artifact@v4
         with:
-          name: daiki-windows-signpath-approved
+          name: daiki-remote1-five-components-signpath-approved
           path: signed/**
           if-no-files-found: error
           retention-days: 30
