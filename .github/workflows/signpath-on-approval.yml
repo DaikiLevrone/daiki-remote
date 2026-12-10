@@ -1,0 +1,90 @@
+name: SignPath request (manual; only after acceptance)
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Audited protected tag, such as v0.1.0'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build-and-submit:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    environment: signpath-release
+    steps:
+      - name: Confirm immutable release tag format
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          if ($env:RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
+            throw 'Signing requires a versioned release tag.'
+          }
+      - name: Checkout audited release
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag }}
+          persist-credentials: false
+      - name: Scan repository for secret patterns
+        shell: pwsh
+        run: |
+          python tools/scan-secrets.py --source . --output "$env:RUNNER_TEMP\daiki-secret-scan.json"
+      - name: Install Rust MSVC
+        uses: dtolnay/rust-toolchain@stable
+      - name: Test release source
+        run: cargo test --workspace --exclude daiki-installer --locked
+      - name: Build release
+        env:
+          DAIKI_HUB_HOST: ${{ vars.DAIKI_HUB_HOST || 'example.invalid' }}
+          DAIKI_PERSONAL_WSS_ENDPOINT: ${{ vars.DAIKI_PERSONAL_WSS_ENDPOINT || 'wss://example.invalid/remote' }}
+          DAIKI_SCREEN_RELAY_DOMAIN: ${{ vars.DAIKI_SCREEN_RELAY_DOMAIN || '.example.invalid' }}
+        run: cargo build --workspace --exclude daiki-installer --release --locked
+      - name: Assemble unsigned source-provenanced artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          $bins = @('daiki-agent.exe','daiki-readtools.exe','daiki-screenhost.exe','daiki-transfer.exe')
+          foreach ($name in $bins) {
+            $source = Join-Path target/release $name
+            if (-not (Test-Path $source)) { throw "Missing $name" }
+            Copy-Item $source dist/$name
+          }
+      - name: Upload GitHub Actions unsigned artifact
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: daiki-for-signpath
+          path: dist/*.exe
+          if-no-files-found: error
+      - name: SignPath submission - manual approval still required
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+      - name: Verify signed executables
+        shell: pwsh
+        run: |
+          $executables = @(Get-ChildItem signed -Recurse -Filter *.exe)
+          if ($executables.Count -lt 1) { throw 'No signed Windows EXE artifacts returned' }
+          foreach ($file in $executables) {
+            $signature = Get-AuthenticodeSignature -LiteralPath $file.FullName
+            if ($signature.Status -ne 'Valid') { throw "Invalid signature for $($file.Name): $($signature.Status)" }
+          }
+      - name: Upload validated signed results
+        uses: actions/upload-artifact@v4
+        with:
+          name: daiki-windows-signpath-approved
+          path: signed/**
+          if-no-files-found: error
+          retention-days: 30
