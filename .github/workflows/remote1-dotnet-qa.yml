@@ -1,0 +1,80 @@
+name: Remote 1 .NET and Chrome extension QA (unsigned)
+on:
+  push:
+    branches:
+      - audit/remote1-dotnet-20261210-qa
+  pull_request:
+    paths:
+      - "remote1-dotnet/**"
+      - ".github/workflows/remote1-dotnet-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-build:
+    runs-on: windows-2022
+    timeout-minutes: 85
+    defaults:
+      run:
+        working-directory: remote1-dotnet
+        shell: pwsh
+    steps:
+      - name: Checkout audited source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Validate source before running any build
+        run: ./tools/check-public-source.ps1
+      - name: Validate installer and updater PowerShell syntax
+        run: |
+          $files = @(Get-ChildItem installer -File -Filter '*.ps1')
+          if ($files.Count -ne 5) { throw "Expected five reviewed installer scripts" }
+          foreach ($file in $files) {
+            $tokens = $null; $errors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors)
+            if (@($errors).Count) { throw "Invalid PowerShell source: $($file.Name)" }
+          }
+      - name: Validate Chrome extension JavaScript, manifest and native-host identity
+        run: |
+          $manifest = Get-Content chrome-extension/manifest.json -Raw | ConvertFrom-Json
+          if ($manifest.manifest_version -ne 3 -or $manifest.permissions -notcontains 'nativeMessaging') {
+            throw 'Chrome nativeMessaging manifest invalid'
+          }
+          $js = @(Get-ChildItem chrome-extension -Filter '*.js' -File)
+          if ($js.Count -ne 15) { throw "Expected 15 Chrome Bridge scripts" }
+          foreach ($file in $js) {
+            node --check $file.FullName
+            if ($LASTEXITCODE -ne 0) { throw "Chrome JS syntax failed: $($file.Name)" }
+          }
+      - name: Restore .NET projects with evaluated dependency locks
+        run: |
+          foreach ($project in @('agent/DaikiRemoteAgent.csproj','readtools/DaikiReadTools.csproj','transfer/DaikiFileTransfer.csproj','screenhost/DaikiScreenHost.csproj')) {
+            dotnet restore $project --runtime win-x64 --force-evaluate
+            if ($LASTEXITCODE -ne 0) { throw "Dependency restore failed: $project" }
+          }
+      - name: Compile four Remote 1 .NET native QA binaries
+        run: ./tools/build-release.ps1 -Version '0.6.40'
+      - name: Assert incomplete build is never mislabeled as full installer
+        run: |
+          $four = @('DaikiRemoteAgent.exe','DaikiReadTools.exe','DaikiFileTransfer.exe','DaikiScreenHost.exe')
+          foreach ($file in $four) {
+            if (-not (Test-Path (Join-Path .artifacts/unsigned $file))) { throw "Missing output $file" }
+          }
+          if (Test-Path 'chrome-native-host/DaikiChromeBridge.csproj') {
+            Write-Output 'Native host source exists; requires independent integration QA before any release.'
+          } else {
+            Write-Warning 'BLOCKED_FOR_SIGNPATH: DaikiChromeBridge.exe source and full installer are not included.'
+          }
+      - name: Upload unsigned partial QA components (NOT an installer)
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote1-dotnet-four-components-only-unsigned
+          path: remote1-dotnet/.artifacts/unsigned/**
+          retention-days: 7
+          if-no-files-found: error
