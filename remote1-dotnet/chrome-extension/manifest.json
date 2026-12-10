@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Daiki Remote Chrome Bridge",
+  "description": "Daiki Remote Chrome Bridge: control autorizado, recuperacion nativa y adjuntos seleccionados por el propietario.",
+  "version": "0.6.31",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvtdk+vTdr8TEIzRPd1A6dV/tIi4OesjBroLAx3Ak46Sp934/bl+Q6KOMTu6QM6kCIBe/4z1rem2g980ApazEsvUpE62TiDJ7yKmS9caC3VAeurKi0PVds48G7JgJSqKI/AqqMluFBE1yBTTaEmJhqSFRDQikAspdQoanHPIYJqAQQfeUW6SK98sdpq4hRTiNMTv7u2zq3clDSfFV+didiQB6CabYuokyKId4w1iOeJqxzmkJG2f5ZDebY3R9qaI8FT53aXu4F4QnMffHVZ4D5KVD/OjfbYIVw2uwOeMwB6ZfFhVV0+GSgiv6hd5Ao/T9xRYxQgcwiLEV9s39YU/SUwIDAQAB",
+  "permissions": [
+    "tabs",
+    "activeTab",
+    "scripting",
+    "storage",
+    "nativeMessaging",
+    "alarms",
+    "tabGroups"
+  ],
+  "host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Daiki Remote Chrome",
+    "default_popup": "popup.html"
+  }
+}
