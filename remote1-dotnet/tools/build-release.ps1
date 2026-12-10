@@ -18,7 +18,7 @@ $parts=@(
  @{project='screenhost\DaikiScreenHost.csproj';name='DaikiScreenHost.exe'},
  @{project='chrome-native-host\DaikiChromeBridge.csproj';name='DaikiChromeBridge.exe'}
 )
-$manifest=[ordered]@{version=$Version;platform='win-x64';source='GitHub Actions';files=@{}}
+$manifest=[ordered]@{version=$Version;platform='win-x64';source='auditable_source_build';files=@{}}
 foreach($part in $parts){
  $intermediate=Join-Path $root ('.artifacts\intermediate\'+[IO.Path]::GetFileNameWithoutExtension($part.name))
  if(Test-Path $intermediate){Remove-Item -LiteralPath $intermediate -Recurse -Force}
@@ -35,7 +35,7 @@ foreach($part in $parts){
  $manifest.files[$part.name]=@{sha256=$hash;size=(Get-Item (Join-Path $out $part.name)).Length}
  Write-Output ('BUILD_OK='+$part.name+';SHA256='+$hash)
 }
-foreach($name in @('install.ps1','auto-update.ps1','agent-bootstrap.ps1','repair-loader.ps1','uninstall.ps1','register-chrome-native-host.ps1')){
+foreach($name in @('install.ps1','auto-update.ps1','agent-bootstrap.ps1','repair-loader.ps1','uninstall.ps1','register-chrome-native-host.ps1','verify-release-package.ps1')){
  $src=Join-Path (Join-Path $root 'installer') $name
  if(-not(Test-Path $src)){throw ('Missing script '+$name)}
  Copy-Item -LiteralPath $src -Destination (Join-Path $out $name)
