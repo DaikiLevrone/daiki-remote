@@ -1,6 +1,6 @@
 # Code signing policy
 
-**Status: unsigned; SignPath Foundation has not accepted this project.** This policy is a proposal, not a claim of active signing.
+**Status: unsigned public QA pre-release available; SignPath Foundation has not accepted this project.** The [first public QA pre-release](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.1.0-qa.1) is unsigned. This policy is a proposal, not a claim of active signing.
 
 The prescribed acknowledgment **after approval** is: “Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).”
 
@@ -20,4 +20,4 @@ The prescribed acknowledgment **after approval** is: “Free code signing provid
 5. Submit a GitHub Actions artifact using `signpath/github-action-submit-signing-request@v3`. An authorized approver manually approves every request.
 6. Verify the final Authenticode signature and signed artifact provenance. Recompute SHA-256 in release manifests **after** executable signing and sign those manifests separately. Publish only verified packages.
 
-See [PRIVACY.md](PRIVACY.md). The software's remote operations and third-party endpoint behavior require a security/privacy audit before submission. No signed release or GitHub public release has been issued.
+See [PRIVACY.md](PRIVACY.md). The software's remote operations and third-party endpoint behavior require a security/privacy audit before submission. A public unsigned QA pre-release exists; no SignPath-signed or production-ready release has been issued.
