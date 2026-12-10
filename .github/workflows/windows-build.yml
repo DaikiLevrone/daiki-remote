@@ -1,0 +1,53 @@
+name: Windows Rust build (unsigned QA)
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout audited source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Scan repository for secret patterns
+        shell: pwsh
+        run: |
+          python tools/scan-secrets.py --source . --output "$env:RUNNER_TEMP\daiki-secret-scan.json"
+      - name: Install Rust MSVC stable
+        uses: dtolnay/rust-toolchain@stable
+      - name: Compile tests
+        run: cargo test --workspace --exclude daiki-installer --locked
+      - name: Compile release binaries
+        env:
+          DAIKI_HUB_HOST: ${{ vars.DAIKI_HUB_HOST || 'example.invalid' }}
+          DAIKI_PERSONAL_WSS_ENDPOINT: ${{ vars.DAIKI_PERSONAL_WSS_ENDPOINT || 'wss://example.invalid/remote' }}
+          DAIKI_SCREEN_RELAY_DOMAIN: ${{ vars.DAIKI_SCREEN_RELAY_DOMAIN || '.example.invalid' }}
+        run: cargo build --workspace --exclude daiki-installer --release --locked
+      - name: Collect unsigned executables
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          $bins = @("daiki-agent.exe", "daiki-readtools.exe", "daiki-screenhost.exe", "daiki-transfer.exe")
+          foreach ($name in $bins) {
+            $source = Join-Path target/release $name
+            if (-not (Test-Path $source)) { throw "Missing expected binary: $name" }
+            Copy-Item $source dist/$name
+          }
+          Get-ChildItem dist/*.exe | Get-FileHash -Algorithm SHA256 | ForEach-Object {
+            Write-Output "$($_.Hash.ToLowerInvariant())  $([IO.Path]::GetFileName($_.Path))"
+          }
+      - name: Upload unsigned QA build
+        uses: actions/upload-artifact@v4
+        with:
+          name: daiki-windows-unsigned-qa
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 7
