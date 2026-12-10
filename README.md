@@ -4,6 +4,10 @@
 
 Daiki Remote provides owner-authorized remote management for Windows devices. The Rust workspace includes six crates: `daiki-contract`, `daiki-agent`, `daiki-readtools`, `daiki-screenhost`, `daiki-transfer`, and the legacy `daiki-installer` source. The installer crate requires archived private payloads and is excluded from public CI; it is **not** included in any public unsigned or signed release artifact. Capabilities in the source include service management, device commands, file operations/transfers, optional screen support and browser automation. These features can expose sensitive information and **must only be used on computers you own or are authorized to manage**.
 
+## Signing application scope — Daiki Remote 1 (MCP) ONLY
+
+The SignPath Foundation application and future signed distribution are scoped **only to Daiki Remote 1 (MCP)**. The complete target must retain Chrome Bridge integration, owner-authorized browser automation, service/agent commands, reading/file transfer and optional screen access with consent. The current GitHub QA executables were built from a partial Rust workspace and are **not verified substitutes** for the installed Remote 1 agent, helpers or `DaikiChromeBridge.exe`. There is no complete public installer yet. See [current Remote 1 source/signing scope](docs/REMOTE1_SIGNING_SCOPE.md) and [installer QA](docs/INSTALLER_VERIFICATION.md).
+
 ## Current status
 
 - Source is staged from the maintainer-controlled Rust workspace and is **not** identical to previously distributed unsigned executables.
