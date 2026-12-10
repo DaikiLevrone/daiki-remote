@@ -9,6 +9,12 @@ Build environment: **GitHub Actions / windows-latest / Cargo stable MSVC**
 Signing artifact: ZIP of four Windows executable artifacts from GitHub Actions (agent, read tools, screen host, file transfer). The legacy private installer is excluded pending replacement. Must be linked to source commit and build workflow.
 MFA: **TO BE VERIFIED** on every maintainer account.
 
+## Unified scope requested
+
+We seek a single **Daiki Remote** OSS signing project for the product family with its Remote 1 (MCP) and Remote 2 (Personal) editions, not a certificate limited to the current four QA binaries. The planned scope includes source-built service agents, shared helper executables, transfer/screen components, desktop GUI and audited installer/updater scripts. This is a request for approval of that scope, **not a claim that those files are presently public, reproducible, signed or eligible**.
+
+See [complete planned scope](SIGNPATH_FULL_SUITE_SCOPE.md) and [current installer verification](INSTALLER_VERIFICATION.md). Existing private Vercel installer scripts should not be submitted as SignPath-built artifacts; they can serve approved, identical signed bytes **after** traceable packaging and independent download verification.
+
 ## Project description
 
 Daiki Remote is a Windows remote device-management agent for computers whose owners explicitly authorize enrollment. It can perform authenticated remote administration, file transfer, process/service management, and optionally browser and screen interactions under separate user consent. The product is intended for self-hosted owner-managed IT administration, not scanning/exploiting vulnerabilities, evading defenses, or accessing other people's computers.
