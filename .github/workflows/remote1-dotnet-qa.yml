@@ -34,7 +34,7 @@ jobs:
       - name: Validate installer and updater PowerShell syntax
         run: |
           $files = @(Get-ChildItem installer -File -Filter '*.ps1')
-          if ($files.Count -ne 5) { throw "Expected five reviewed installer scripts" }
+          if ($files.Count -ne 6) { throw "Expected six reviewed installer/registration scripts" }
           foreach ($file in $files) {
             $tokens = $null; $errors = $null
             $null = [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors)
@@ -54,27 +54,28 @@ jobs:
           }
       - name: Restore .NET projects with evaluated dependency locks
         run: |
-          foreach ($project in @('agent/DaikiRemoteAgent.csproj','readtools/DaikiReadTools.csproj','transfer/DaikiFileTransfer.csproj','screenhost/DaikiScreenHost.csproj')) {
+          foreach ($project in @('agent/DaikiRemoteAgent.csproj','readtools/DaikiReadTools.csproj','transfer/DaikiFileTransfer.csproj','screenhost/DaikiScreenHost.csproj','chrome-native-host/DaikiChromeBridge.csproj')) {
             dotnet restore $project --runtime win-x64 --force-evaluate
             if ($LASTEXITCODE -ne 0) { throw "Dependency restore failed: $project" }
           }
-      - name: Compile four Remote 1 .NET native QA binaries
+      - name: Compile five Remote 1 .NET native QA binaries
         run: ./tools/build-release.ps1 -Version '0.6.40'
       - name: Assert incomplete build is never mislabeled as full installer
         run: |
-          $four = @('DaikiRemoteAgent.exe','DaikiReadTools.exe','DaikiFileTransfer.exe','DaikiScreenHost.exe')
-          foreach ($file in $four) {
+          $five = @('DaikiRemoteAgent.exe','DaikiReadTools.exe','DaikiFileTransfer.exe','DaikiScreenHost.exe','DaikiChromeBridge.exe')
+          foreach ($file in $five) {
             if (-not (Test-Path (Join-Path .artifacts/unsigned $file))) { throw "Missing output $file" }
           }
-          if (Test-Path 'chrome-native-host/DaikiChromeBridge.csproj') {
-            Write-Output 'Native host source exists; requires independent integration QA before any release.'
-          } else {
-            Write-Warning 'BLOCKED_FOR_SIGNPATH: DaikiChromeBridge.exe source and full installer are not included.'
-          }
-      - name: Upload unsigned partial QA components (NOT an installer)
+          $ext=@(Get-ChildItem '.artifacts/unsigned/chrome-extension' -File)
+          if ($ext.Count -ne 18) { throw 'Missing Chrome extension sources from QA bundle' }
+          if (-not (Test-Path '.artifacts/unsigned/native-host-manifest.template.json')) { throw 'Missing native host manifest template' }
+          Write-Warning 'UNSIGNED QA ONLY: five binaries built, full clean install/Smart App Control and SignPath acceptance still pending.'
+      - name: Test authenticated native Chrome protocol without installed browser
+        run: python tools/qa-native-host.py
+      - name: Upload unsigned five-component source-based QA bundle (NOT a signed installer)
         uses: actions/upload-artifact@v4
         with:
-          name: remote1-dotnet-four-components-only-unsigned
+          name: remote1-dotnet-five-components-unsigned-qa
           path: remote1-dotnet/.artifacts/unsigned/**
           retention-days: 7
           if-no-files-found: error
