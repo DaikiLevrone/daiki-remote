@@ -1,4 +1,13 @@
-# Release checklist — SignPath Foundation
+# Release checklist — SignPath Foundation (Daiki Remote 1 MCP ONLY)
+
+The signing target is **Daiki Remote 1 (MCP)** with Chrome Bridge, not any other edition. The current public Rust QA subset is not yet the full Remote 1 product. See [the authoritative scope](REMOTE1_SIGNING_SCOPE.md).
+
+- [ ] Identify auditable source for the five production Remote 1 binaries: DaikiRemoteAgent.exe, DaikiReadTools.exe, DaikiFileTransfer.exe, DaikiScreenHost.exe and **DaikiChromeBridge.exe**.
+- [ ] Build and verify all five production outputs in GitHub Actions (current four generic Rust QA binaries are insufficient).
+- [ ] Preserve owner-authorized Chrome tab/background/form/dialog functionality; run isolated Chrome Bridge integration QA.
+- [ ] Rebuild and test the Remote 1 installer, updater and enrollment without altering existing deployed devices.
+- [ ] Publish a complete Remote 1 release with matching signed/checksummed GitHub and Vercel distribution once approved.
+
 
 - [x] Locate original Rust workspace and six crates.
 - [x] Create separate source staging folder; do not modify production code.
