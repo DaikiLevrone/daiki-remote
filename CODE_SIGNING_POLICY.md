@@ -1,0 +1,23 @@
+# Code signing policy
+
+**Status: unsigned; SignPath Foundation has not accepted this project.** This policy is a proposal, not a claim of active signing.
+
+The prescribed acknowledgment **after approval** is: “Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).”
+
+## Roles
+
+- Source maintainer and committer: [@DaikiLevrone](https://github.com/DaikiLevrone).
+- Code reviewer: [@DaikiLevrone](https://github.com/DaikiLevrone) for outside contributions; before release add an independent reviewer for critical changes.
+- Signing approver: [@DaikiLevrone](https://github.com/DaikiLevrone), subject to approval and role setup in SignPath.
+- Contributors and approvers must use GitHub and SignPath multifactor authentication. Account-level MFA status has not been independently verified.
+
+## Source-to-release integrity
+
+1. Require an authorized maintainer review of every change, especially workflow, signing, and security controls.
+2. Run GitHub-hosted Windows builds and automated security tests from versioned, protected source.
+3. Upload the unsigned build as a GitHub Actions artifact, never arbitrary local binaries.
+4. If SignPath approves the project, install the GitHub SignPath App, configure trusted build, artifact ZIP configuration, source policies, organization and signing policies. Keep API tokens exclusively in GitHub Actions secrets.
+5. Submit a GitHub Actions artifact using `signpath/github-action-submit-signing-request@v3`. An authorized approver manually approves every request.
+6. Verify the final Authenticode signature and signed artifact provenance. Recompute SHA-256 in release manifests **after** executable signing and sign those manifests separately. Publish only verified packages.
+
+See [PRIVACY.md](PRIVACY.md). The software's remote operations and third-party endpoint behavior require a security/privacy audit before submission. No signed release or GitHub public release has been issued.

@@ -1,0 +1,39 @@
+# Secrets, credentials and local state
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.p12
+*.key
+*.kdbx
+**/agent.json
+**/central-agent.json
+**/native-agent.json
+**/screen-consent.dat
+**/agent-token-machine.bin
+**/device-token.dat
+**/desktop-token-local.dat
+**/*secret*
+!tools/scan-secrets.py
+**/*token*.dat
+# Build outputs
+target/
+**/target/
+*.exe
+*.dll
+*.msi
+*.pdb
+*.zip
+*.7z
+*.rar
+# Local execution history
+*.log
+*.bak
+*.before-*
+*.sqlite*
+*.db
+.DS_Store
+.vscode/
+.idea/
+__pycache__/

@@ -1,0 +1,9 @@
+[package]
+name = "daiki-readtools"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+daiki-contract = { path = "../daiki-contract" }
+serde_json = "1.0"

@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["crates/daiki-contract", "crates/daiki-readtools", "crates/daiki-screenhost", "crates/daiki-agent", "crates/daiki-transfer", "crates/daiki-installer"]
+exclude = ["compatibility-bridge"]
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+version = "0.1.0"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

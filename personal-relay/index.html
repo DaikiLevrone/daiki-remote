@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101724"><title>Daiki Remote 2 Personal</title>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;color-scheme:dark}
+body{background:#101724;color:#f0f6fb;margin:0}main{max-width:760px;margin:auto;padding:22px}
+h1{font-size:25px;margin:12px 0}h2{font-size:19px}
+section{border:1px solid #32445d;border-radius:14px;margin:20px 0;padding:16px}
+button,input,select,textarea{font:inherit;color:#f0f6fb;background:#1d304a;border:1px solid #536b86;padding:12px;border-radius:10px;box-sizing:border-box}
+input,select,textarea{width:100%;margin:8px 0 16px}button{margin:4px;cursor:pointer;background:#225f8f}
+button:hover{background:#347aad}button:disabled{opacity:.45;cursor:wait}
+textarea{height:126px;font:14px ui-monospace,monospace}
+pre{background:#0a111d;border-radius:10px;min-height:90px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:550px;overflow:auto}
+small{color:#a1b8ce}.muted{color:#a1b8ce}.success{color:#8bdfb5}.error{color:#ff9b9b}
+</style></head><body><main>
+<h1>Daiki Remote 2 <small>Personal</small></h1>
+<p class="muted">Motor Rust autónomo de HP. Sin herramientas ni servidores MCP.</p>
+<section><label for="token">Clave privada del operador</label>
+<input type="password" id="token" autocomplete="off" placeholder="Ingresa la clave de HP; no se almacena">
+<button id="connect">Conectar</button> <span id="connection">Sin conectar</span></section>
+<section><h2>Comandos rápidos</h2>
+<button data-op="get_system_metrics">Estado</button>
+<button data-op="list_processes">Procesos</button>
+<button data-op="get_services">Servicios</button>
+<button data-op="get_disk_usage">Discos</button>
+<button data-op="get_active_jobs">Trabajos</button>
+<button data-op="desktop_action" data-args="{&quot;op&quot;:&quot;status&quot;,&quot;params&quot;:{}}">Escritorio</button>
+</section>
+<section><h2>Explorador y comandos</h2>
+<label for="operation">Operación</label>
+<select id="operation">
+<option value="list_directory">Listar carpeta</option><option value="read_file">Leer archivo</option>
+<option value="get_file_info">Información de archivo</option>
+<option value="start_process">Ejecutar programa autorizado</option>
+<option value="read_process_output">Leer salida</option>
+<option value="write_file">Escribir archivo</option>
+<option value="desktop_action">Acción de escritorio</option>
+</select>
+<label for="arguments">Argumentos JSON</label>
+<textarea id="arguments" spellcheck="false">{"path":"C:\\ProgramData\\DaikiRemoteMCP\\work","depth":1}</textarea>
+<button id="run">Ejecutar</button>
+</section>
+<section><h2>Resultado</h2><pre id="output" aria-live="polite">Sin operaciones</pre>
+<small>La clave solo permanece en memoria durante esta pestaña. El control gráfico requiere autorización expresa en HP; no se modifica el ratón físico en modo compartido.</small></section>
+</main><script defer src="/app.js"></script></body></html>
