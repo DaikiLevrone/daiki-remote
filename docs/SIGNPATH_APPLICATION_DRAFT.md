@@ -6,8 +6,8 @@ Project: **Daiki Remote (MCP)**
 Edition: **Remote 1 only; Remote 2 is explicitly excluded**
 Maintainer account: **DaikiLevrone**
 Source: **https://github.com/DaikiLevrone/daiki-remote**
-Unsigned QA download: **https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.1**
-Public release tag source: **79a8254e45d1b601398a6b48b3a0b0e8a1c52ec0**
+Unsigned QA download: **https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.2**
+Public release tag source: **55369673b494fa538c85c1e933e9199851ad9518**
 Build: **GitHub Actions, Windows 2022, .NET 10 Native AOT / locked NuGet dependencies**
 Code license: **MIT** for the published maintainer-owned source, subject to third-party license review.
 Multifactor authentication: **NOT YET INDEPENDENTLY VERIFIED**.
@@ -18,13 +18,13 @@ Daiki Remote 1 (MCP) is an open-source Windows remote-administration system writ
 
 The open-source Windows Remote 1 edition now includes buildable source for five executables: DaikiRemoteAgent, DaikiReadTools, DaikiFileTransfer, DaikiScreenHost and DaikiChromeBridge. It also includes 18 Chrome extension files, installer/update/verification scripts, privacy/security documentation, and SHA-256 file manifests.
 
-An unsigned Windows QA pre-release is publicly downloadable and linked to GitHub-hosted CI run 48609721183. This source-based release has passed automated compilation, file integrity/sandbox copying and Chrome native-host protocol/authentication QA. It is **not yet a production-ready or signed installer**. Clean installation, real browser usage and update/uninstall testing are pending.
+An unsigned Windows QA pre-release is publicly downloadable and linked to GitHub-hosted CI run 48613437819. This source-based release has passed automated compilation, file integrity/sandbox copying and Chrome native-host protocol/authentication QA. It is **not yet a production-ready or signed installer**. Clean installation, real browser usage and update/uninstall testing are pending.
 
 We request eligibility guidance and code-signing coverage **only for the complete authorized Remote 1 product**, including its approved Windows executable components and any supported installer/updater scripts. We intend to sign verifiable artifacts built from public source through approved GitHub Actions, with manual approval for every signing request, final Authenticode verification and without disabling operating system security controls.
 
 ## Reputation — paste into application
 
-Daiki Remote is a recently public independent open-source project maintained under the DaikiLevrone GitHub account. The repository contains publicly inspectable source, an MIT license, release documentation, security/privacy policies and a successful GitHub-hosted Windows build workflow. The v0.6.40-qa.1 unsigned release offers five Windows binaries with SHA-256 provenance and complete Chrome extension sources. We do not claim an established external user base, independent security certification, press coverage, adoption metrics, code-signing status or endorsements.
+Daiki Remote is a recently public independent open-source project maintained under the DaikiLevrone GitHub account. The repository contains publicly inspectable source, an MIT license, release documentation, security/privacy policies and a successful GitHub-hosted Windows build workflow. The v0.6.40-qa.2 unsigned release offers five Windows binaries with SHA-256 provenance and complete Chrome extension sources. We do not claim an established external user base, independent security certification, press coverage, adoption metrics, code-signing status or endorsements.
 
 ## Disclosures, incomplete requirements and next actions
 

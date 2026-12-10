@@ -4,9 +4,9 @@
 
 ## New publicly built unsigned QA distribution
 
-- Public release: https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.1
-- Source commit: `79a8254e45d1b601398a6b48b3a0b0e8a1c52ec0`
-- GitHub Windows CI: https://github.com/DaikiLevrone/daiki-remote/actions/runs/48609721183
+- Public release: https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.2
+- Source commit: `55369673b494fa538c85c1e933e9199851ad9518`
+- GitHub Windows CI: https://github.com/DaikiLevrone/daiki-remote/actions/runs/48613437819
 - **5** source-built Windows Native AOT executables; **18** Chrome extension files; **7** installation/registration/verification PowerShell scripts; source manifest and native-host template.
 - CI passed source checks, .NET restore/build, Chrome JS syntax, PowerShell syntax, SHA-256 verification, isolated sandbox copy/cleanup and Chrome native messaging authentication tests.
 - Downloaded GitHub artifact was verified independently on HP: 31 manifest-recorded files passed SHA-256 checks; the GitHub ZIP contained 32 entries including the manifest.

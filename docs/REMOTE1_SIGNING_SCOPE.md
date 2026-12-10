@@ -16,9 +16,9 @@ The associated JavaScript Chrome extension has 18 source files. The product also
 
 ## Provenance and tests
 
-Public code: [remote1-dotnet](../remote1-dotnet). Public QA release: [v0.6.40-qa.1](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.1), sourced from audited commit `79a8254e45d1b601398a6b48b3a0b0e8a1c52ec0`.
+Public code: [remote1-dotnet](../remote1-dotnet). Public QA release: [v0.6.40-qa.2](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.2), sourced from audited commit `55369673b494fa538c85c1e933e9199851ad9518`.
 
-[Windows CI run 48609721183](https://github.com/DaikiLevrone/daiki-remote/actions/runs/48609721183) successfully built all five Native AOT executables, parsed seven PowerShell installer/verification scripts, checked fifteen JavaScript scripts, validated package hashes, copied and removed the package in an isolated sandbox and passed native-host authentication/framing QA. On the maintainer HP, the new host also successfully answered an existing legacy Chrome CLI command in a separate QA pipe without replacing production binaries.
+[Windows CI run 48613437819](https://github.com/DaikiLevrone/daiki-remote/actions/runs/48613437819) successfully built all five Native AOT executables, parsed seven PowerShell installer/verification scripts, checked fifteen JavaScript scripts, validated package hashes, copied and removed the package in an isolated sandbox and passed native-host authentication/framing QA. On the maintainer HP, the new host also successfully answered an existing legacy Chrome CLI command in a separate QA pipe without replacing production binaries.
 
 The source scanner reported zero high-risk credential matches. Build-time endpoint defaults are fail-closed. The Chrome host verifies the local restricted token, strips it before passing commands to the browser, and relies on Chrome native-messaging allowed origins and separate extension authorization.
 

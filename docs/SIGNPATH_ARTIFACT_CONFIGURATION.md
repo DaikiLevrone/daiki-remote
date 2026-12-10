@@ -11,4 +11,4 @@
 - Do not activate without confirmed SignPath Foundation eligibility, the required certificate/organization configuration, source-provenance verification and release-by-release manual approval.
 
 **Source:** https://github.com/DaikiLevrone/daiki-remote
-**Current QA release:** https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.1 â€” unsigned and not a production installer.
+**Current QA release:** https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.2 â€” unsigned and not a production installer.

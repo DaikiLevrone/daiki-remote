@@ -1,6 +1,6 @@
 # Code signing policy
 
-**Status: unsigned five-component Remote 1 QA release available; SignPath Foundation has not accepted this project.** The [current public QA release v0.6.40-qa.1](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.1) contains five source-built executables including Chrome Bridge, and is **not signed or production-ready**. This policy is a proposal, not a claim of active signing.
+**Status: unsigned five-component Remote 1 QA release available; SignPath Foundation has not accepted this project.** The [current public QA release v0.6.40-qa.2](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.2) contains five source-built executables including Chrome Bridge, and is **not signed or production-ready**. This policy is a proposal, not a claim of active signing.
 
 The prescribed acknowledgment **after approval** is: “Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).”
 
