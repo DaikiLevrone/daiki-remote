@@ -34,7 +34,7 @@ jobs:
       - name: Validate installer and updater PowerShell syntax
         run: |
           $files = @(Get-ChildItem installer -File -Filter '*.ps1')
-          if ($files.Count -ne 6) { throw "Expected six reviewed installer/registration scripts" }
+          if ($files.Count -ne 7) { throw "Expected seven reviewed installer/verification scripts" }
           foreach ($file in $files) {
             $tokens = $null; $errors = $null
             $null = [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors)
@@ -70,6 +70,8 @@ jobs:
           if ($ext.Count -ne 18) { throw 'Missing Chrome extension sources from QA bundle' }
           if (-not (Test-Path '.artifacts/unsigned/native-host-manifest.template.json')) { throw 'Missing native host manifest template' }
           Write-Warning 'UNSIGNED QA ONLY: five binaries built, full clean install/Smart App Control and SignPath acceptance still pending.'
+      - name: Verify package hashes and non-mutating QA sandbox copy
+        run: ./installer/verify-release-package.ps1 -PackageRoot .artifacts/unsigned -SandboxCopy
       - name: Test authenticated native Chrome protocol without installed browser
         run: python tools/qa-native-host.py
       - name: Upload unsigned five-component source-based QA bundle (NOT a signed installer)
