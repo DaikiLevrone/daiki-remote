@@ -33,7 +33,7 @@ SignPath documentation supports one project containing related artifacts, multip
 
 - The public GitHub QA pre-release `v0.1.0-qa.1` contains **four unsigned Rust executables**, SHA-256 checksums and a ZIP. **It is not a functional one-click installer**.
 - The existing maintainer machines have separate Remote 1 and Remote 2 services. Their installed main executable files are not Authenticode-signed.
-- Existing Vercel installation scripts return HTTP 200 and parse as valid PowerShell. Remote 2's `-CheckOnly` reported compatibility and its `-VerifyAssets` verified downloaded assets on the maintainer HP. These checks **do not demonstrate a successful fresh installation on Windows 11** or prove public SignPath/Authenticode signing.
+- Existing Vercel installation scripts return HTTP 200 and parse as valid PowerShell. Remote 1's `-CompatibilityCheck -Quiet` passed agent/helper executable preflight on the maintainer HP without installation changes. Remote 2's `-CheckOnly` reported compatibility and its `-VerifyAssets` verified downloaded assets on the maintainer HP. These checks **do not demonstrate a successful fresh installation on Windows 11** or prove public SignPath/Authenticode signing.
 - Remote 2 still needs explicit owner enrollment; an unsigned native program may be blocked by Windows 11 Smart App Control.
 - One-time Foundation approval, if granted, is **not** a blanket right to sign all historical, private or newly added files without provenance checks and per-release manual approval.
 
