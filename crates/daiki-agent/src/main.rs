@@ -275,6 +275,7 @@ fn qa_service_production_worker(path:&str,stop:&AtomicBool)->Result<(),String>{
  let (port,cert)=QA_SERVICE_ENDPOINT.get().ok_or("qa_service_endpoint_missing")?;
  native_jobs::wss_service_production_preview(&cfg,&guard,*port,cert,stop)
 }
+#[cfg(all(windows,feature="native-jobs-qa"))]
 fn qa_service_worker(path:&str,stop:&AtomicBool)->Result<(),String>{
  let (cfg,guard)=config_guard(path)?;
  let (port,cert)=QA_SERVICE_ENDPOINT.get().ok_or("qa_service_endpoint_missing")?;
