@@ -76,6 +76,9 @@ jobs:
             if ($info.ProductVersion -cne '0.6.40') {
               throw "Unexpected product version on $name : $($info.ProductVersion)"
             }
+            if ($info.FileVersion -cne '0.6.40.0') {
+              throw "Incorrect four-part Windows FileVersion on $name : $($info.FileVersion)"
+            }
             $versions += $info.ProductVersion
           }
           if (@($versions | Select-Object -Unique).Count -ne 1) {
