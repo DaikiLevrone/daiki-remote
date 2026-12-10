@@ -1,39 +1,36 @@
-# Daiki Remote 1 (MCP) — SignPath signing scope
+# SignPath Foundation — Daiki Remote 1 (MCP) only
 
-**Only Daiki Remote 1 (MCP) is in scope.** Daiki Remote 2 (Personal) is outside this SignPath project request. This does not affect any currently installed Windows service or existing private installation. No trusted code-signing certificate has been issued.
+**Current status, December 10, 2026:** public source and an unsigned five-component Windows QA release are available. There is **no SignPath Foundation approval, certificate, trusted installer or signed binary**.
 
-## Features that must remain functional
+## Requested product scope
 
-The public release must preserve the owner-authorized remote-administration workflow, including:
+This project requests source-based signing for **Daiki Remote 1 (MCP)** only. The Personal/Remote 2 edition is excluded. The source-controlled Windows release consists of:
 
-- Native agent and command/service management: `DaikiRemoteAgent.exe`.
-- Reading and file/data operations: `DaikiReadTools.exe`.
-- File transfers: `DaikiFileTransfer.exe`.
-- Optional screen display with separate consent: `DaikiScreenHost.exe`.
-- **Chrome Bridge and browser integration** (tabs, background automation, form detection/filling and browser dialogs where authorized): `DaikiChromeBridge.exe`.
-- The Remote 1 PowerShell installer, owner/device enrollment, version verification, update, revocation and uninstall functions.
-- Any other directly distributed helper DLL/EXE/script the supported Remote 1 release depends on.
+1. `DaikiRemoteAgent.exe` — owner-authorized Windows agent and service commands.
+2. `DaikiReadTools.exe` — reading and document tools.
+3. `DaikiFileTransfer.exe` — file transfer.
+4. `DaikiScreenHost.exe` — screen support with separate consent.
+5. `DaikiChromeBridge.exe` — authenticated local Chrome native messaging integration.
 
-**Chrome Bridge is a mandatory release acceptance item, not an optional afterthought.** A release is incomplete if browser integration stops working or its executable is omitted.
+The associated JavaScript Chrome extension has 18 source files. The product also includes installation, native-host registration, update, removal, and verification scripts. All executable/script signing is subject to the Foundation's supported artifact configurations.
 
-## What is public now versus what remains
+## Provenance and tests
 
-The GitHub `v0.1.0-qa.1` pre-release contains four unsigned Rust executables: `daiki-agent.exe`, `daiki-readtools.exe`, `daiki-screenhost.exe`, and `daiki-transfer.exe`. These are **not** proven to be exact builds of the installed Remote 1 components. The current publicly released ZIP contains **no** `DaikiChromeBridge.exe` or working Remote 1 installer. Do not claim that signing this ZIP would sign or enable Chrome Bridge.
+Public code: [remote1-dotnet](../remote1-dotnet). Public QA release: [v0.6.40-qa.1](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.1), sourced from audited commit `79a8254e45d1b601398a6b48b3a0b0e8a1c52ec0`.
 
-The existing maintainer-controlled Vercel Remote 1 installer was checked on HP: it served HTTP 200, had valid PowerShell syntax, and its non-installing `-CompatibilityCheck -Quiet` passed for the helper and native agent preflight. That is **not** a clean-install test, a Windows 11 Smart App Control test, or Authenticode signing. This private deployment cannot be treated as a publicly reproducible SignPath build without integrating the exact source, build scripts, provenance and dependencies.
+[Windows CI run 48609721183](https://github.com/DaikiLevrone/daiki-remote/actions/runs/48609721183) successfully built all five Native AOT executables, parsed seven PowerShell installer/verification scripts, checked fifteen JavaScript scripts, validated package hashes, copied and removed the package in an isolated sandbox and passed native-host authentication/framing QA. On the maintainer HP, the new host also successfully answered an existing legacy Chrome CLI command in a separate QA pipe without replacing production binaries.
 
-## Mandatory gates before requesting full Remote 1 signing
+The source scanner reported zero high-risk credential matches. Build-time endpoint defaults are fail-closed. The Chrome host verifies the local restricted token, strips it before passing commands to the browser, and relies on Chrome native-messaging allowed origins and separate extension authorization.
 
-1. Identify the exact owned source and version for each of the five production Remote 1 executable names, especially `DaikiChromeBridge.exe`, and all installation/update scripts.
-2. Review all files for secrets, hardcoded private URLs, backend authorization, consent handling, third-party licensing and legal redistributability. Never publish device credentials, tokens or keys.
-3. Rebuild the complete Remote 1 distribution from publicly auditable source in trusted GitHub Actions. Preserve Chrome integration and required remote features, with safe installation and owner authorization.
-4. Run tests for Chrome tabs, form scanning/filling, browser dialogs, reading, transfer, screen consent, service control, enrollment, update and uninstall against authorized, isolated QA devices. Preserve existing production services.
-5. Publish a versioned complete installer and all five release binaries with SHA-256 hashes tied to the source commit. GitHub Releases is the authoritative source; Vercel should only serve matching verified artifacts.
-6. If SignPath Foundation accepts the project, configure an artifact policy covering **only the reviewed Remote 1 release files**. Require manual approval for each signing request, verify signed files with Authenticode and run Windows 11 Smart App Control QA without disabling protection.
-7. Existing unsigned files do not become signed retroactively. Release a verified signed update/reinstall once eligible.
+## Required before a *production signed release*
 
-## Accurate application statement
+- Independently validate source rights, NuGet dependencies, privacy/retention and security policies.
+- Complete fresh-install, authenticated owner enrollment, live Chrome UI operations, screen-consent revocation, update and uninstall on disposable authorized Windows test computers.
+- Verify maintainer MFA and protected GitHub source/release workflow.
+- Obtain SignPath Foundation eligibility and project acceptance; configure SignPath policy for all approved release artifacts and approve each signing request manually.
+- Validate final signed EXEs, scripts/packages and Windows 11 Smart App Control behavior without changing Windows security settings.
+- Publish only hash-verified signed bytes from the approved workflow on GitHub Releases; make any Vercel installer mirror those exact bytes.
 
-> Daiki Remote 1 (MCP) is an open-source Windows remote-management project for computers owned by or explicitly authorized for the operator. Its intended signing scope includes the main Windows agent, reading tools, file transfer, optional consent-based screen access, Chrome Bridge/browser automation, and the installer and update components. The current public GitHub release is a partial unsigned QA snapshot and **does not yet include the complete Chrome Bridge and installer**. We plan to apply for trusted code signing only after integrating those components into a publicly verifiable GitHub Actions build, documenting security/privacy controls, and validating the full authorized installation workflow. No certificate or approval is claimed.
+The manual signing workflow deliberately **fails closed** until a stable release includes `release/remote1-artifacts.json` with complete five-binary provenance and explicit clean-install/Chrome QA approvals. The QA tag cannot be signed via the production workflow.
 
-The Foundation decides eligibility and may require additional security, provenance, reputation or project evidence.
+**No current signed build is being claimed.**

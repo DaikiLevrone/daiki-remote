@@ -1,4 +1,4 @@
-# Daiki Remote — Windows remote-management agent (OSS staging)
+# Daiki Remote — owner-authorized Windows remote management (Remote 1 MCP)
 
 > **Pre-release source snapshot.** This repository is being prepared for a public open-source release and independent security review. **No public Authenticode signature or SignPath Foundation approval exists.** Do not use these binaries on production machines until the privacy and integration review, build tests, and authorized enrollment flow have passed.
 
@@ -10,8 +10,11 @@ The SignPath Foundation application and future signed distribution are scoped **
 
 ## Current status
 
+- **Latest complete five-binary source-built Remote 1 QA:** [v0.6.40-qa.1](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.1). The new [remote1-dotnet](remote1-dotnet/) source directory builds DaikiRemoteAgent, DaikiReadTools, DaikiFileTransfer, DaikiScreenHost, and **DaikiChromeBridge**. It also contains 18 Chrome extension files, the native host template, installer source and local verification tools. [GitHub CI 48609721183](https://github.com/DaikiLevrone/daiki-remote/actions/runs/48609721183) passed five-component compilation, native messaging authentication, file hashes and sandbox-copy QA. This is **UNSIGNED QA**, not a tested one-click production installer.
+- **Only Daiki Remote 1 MCP is included in the SignPath application scope.** The separate Remote 2 edition is excluded.
+
 - Source is staged from the maintainer-controlled Rust workspace and is **not** identical to previously distributed unsigned executables.
-- Embedded bearer literals in two source files were replaced with required runtime configuration variables. The previous maintainer control endpoints and screen relay are replaced by **fail-closed, build-time configurable** placeholders. These changes have **not yet passed a full build or integration test**.
+- Embedded bearer literals in two source files were replaced with required runtime configuration variables. The previous maintainer control endpoints and screen relay are replaced by **fail-closed, build-time configurable** placeholders. The sanitized Rust subset has passed independent Windows CI, but full production enrollment/integration testing has **not** been completed.
 - Original Windows services and production code are not changed.
 - [First public unsigned QA pre-release v0.1.0-qa.1](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.1.0-qa.1) is available with four Windows binaries and SHA-256 checksums. It has no production installer.
 - The software is neither approved nor signed by SignPath Foundation; it is currently incompatible with Smart App Control on some Windows 11 installations.
@@ -28,6 +31,8 @@ The SignPath Foundation application and future signed distribution are scoped **
 - [Code signing policy](CODE_SIGNING_POLICY.md)
 - [SignPath application draft](docs/SIGNPATH_APPLICATION_DRAFT.md)
 - [Release checklist](docs/RELEASE_CHECKLIST.md)
+- [Chrome Bridge security and QA](docs/CHROME_BRIDGE_SECURITY.md)
+- [Current source-built Remote 1 QA release](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.1)
 - [Unsigned Windows QA download](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.1.0-qa.1)
 
 ## Code signing policy
@@ -36,7 +41,7 @@ See [Code signing policy](CODE_SIGNING_POLICY.md). The current public pre-releas
 
 ## License
 
-The **staged copy** is prepared for publication under the MIT license. This does not relicense third-party/proprietary sources you do not control. Before any public commit, confirm that all included code and dependencies can legally be distributed under the stated terms.
+The maintainer-controlled source is publicly distributed under the MIT license. Individual third-party dependencies retain their licenses. Independent source-rights and privacy reviews are still recommended before claiming a production-ready release.
 
 ## Maintainer
 

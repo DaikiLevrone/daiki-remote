@@ -1,6 +1,6 @@
 # Code signing policy
 
-**Status: unsigned public QA pre-release available; SignPath Foundation has not accepted this project.** The [first public QA pre-release](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.1.0-qa.1) is unsigned. This policy is a proposal, not a claim of active signing.
+**Status: unsigned five-component Remote 1 QA release available; SignPath Foundation has not accepted this project.** The [current public QA release v0.6.40-qa.1](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.1) contains five source-built executables including Chrome Bridge, and is **not signed or production-ready**. This policy is a proposal, not a claim of active signing.
 
 The prescribed acknowledgment **after approval** is: “Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).”
 
@@ -13,7 +13,7 @@ The prescribed acknowledgment **after approval** is: “Free code signing provid
 
 ## Daiki Remote 1 (MCP) signing scope only
 
-This application is intended to cover **only Daiki Remote 1 (MCP)** and its source-built Windows components: agent, ReadTools, file transfer, screen host, **Chrome Bridge**, authorized installer, updater and essential supporting files. No other edition is included in the signing request. **Chrome Bridge functionality is mandatory** and must pass integration QA before an installer is published. The current four-binary GitHub QA release is incomplete and unsigned; it is **not** the production Remote 1 installer. See [the current Remote 1 signing scope and release gates](docs/REMOTE1_SIGNING_SCOPE.md) and [installer verification](docs/INSTALLER_VERIFICATION.md). A Vercel installation script alone does not establish publicly auditable source provenance or Authenticode signing.
+This application is intended to cover **only Daiki Remote 1 (MCP)** and its source-built Windows components: agent, ReadTools, file transfer, screen host, **Chrome Bridge**, authorized installer, updater and essential supporting files. No other edition is included in the signing request. **Chrome Bridge functionality is mandatory** and must pass integration QA before an installer is published. The current five-binary QA release is public, source-built and **unsigned**; it is **not** a validated production Remote 1 installer. The SignPath workflow blocks signing until a reviewed stable release includes `release/remote1-artifacts.json` and explicit Chrome UI/clean-install QA approvals. See [the current Remote 1 signing scope and release gates](docs/REMOTE1_SIGNING_SCOPE.md) and [installer verification](docs/INSTALLER_VERIFICATION.md). A Vercel installation script alone does not establish publicly auditable source provenance or Authenticode signing.
 
 ## Source-to-release integrity
 

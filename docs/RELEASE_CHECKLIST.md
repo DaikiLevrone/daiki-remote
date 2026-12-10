@@ -2,11 +2,12 @@
 
 The signing target is **Daiki Remote 1 (MCP)** with Chrome Bridge, not any other edition. The current public Rust QA subset is not yet the full Remote 1 product. See [the authoritative scope](REMOTE1_SIGNING_SCOPE.md).
 
-- [ ] Identify auditable source for the five production Remote 1 binaries: DaikiRemoteAgent.exe, DaikiReadTools.exe, DaikiFileTransfer.exe, DaikiScreenHost.exe and **DaikiChromeBridge.exe**.
-- [ ] Build and verify all five production outputs in GitHub Actions (current four generic Rust QA binaries are insufficient).
+- [x] Publish source-buildable projects for the five Remote 1 Windows binaries including **DaikiChromeBridge.exe**. Exact source equivalence to previously deployed binaries remains unproven; the QA source build is a separate reviewed release.
+- [x] Build and verify all five Remote 1 QA Windows binaries in [GitHub Actions run 48609721183](https://github.com/DaikiLevrone/daiki-remote/actions/runs/48609721183), including native messaging auth and package hash/sandbox QA.
 - [ ] Preserve owner-authorized Chrome tab/background/form/dialog functionality; run isolated Chrome Bridge integration QA.
 - [ ] Rebuild and test the Remote 1 installer, updater and enrollment without altering existing deployed devices.
-- [ ] Publish a complete Remote 1 release with matching signed/checksummed GitHub and Vercel distribution once approved.
+- [x] Publish the complete **unsigned, source-built five-component QA archive** with extension and SHA-256 checksums: [v0.6.40-qa.1](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.1).
+- [ ] Publish a production-ready **signed** installer with identical GitHub and Vercel distributed bytes after SignPath acceptance and clean installation/consent QA.
 
 
 - [x] Locate original Rust workspace and six crates.

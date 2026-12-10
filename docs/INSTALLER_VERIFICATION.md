@@ -1,37 +1,26 @@
-# Daiki Remote 1 (MCP) — installer verification (non-mutating)
+# Daiki Remote 1 (MCP) installer and QA evidence
 
-**Observed on HP-SERVIDOR-WOL December 10, 2026.** No new installation, service upgrade or reinstall was performed.
+**December 10, 2026 — no production installations or services changed by these tests.**
 
-## Public GitHub QA release
+## New publicly built unsigned QA distribution
 
-https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.1.0-qa.1
+- Public release: https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.1
+- Source commit: `79a8254e45d1b601398a6b48b3a0b0e8a1c52ec0`
+- GitHub Windows CI: https://github.com/DaikiLevrone/daiki-remote/actions/runs/48609721183
+- **5** source-built Windows Native AOT executables; **18** Chrome extension files; **7** installation/registration/verification PowerShell scripts; source manifest and native-host template.
+- CI passed source checks, .NET restore/build, Chrome JS syntax, PowerShell syntax, SHA-256 verification, isolated sandbox copy/cleanup and Chrome native messaging authentication tests.
+- Downloaded GitHub artifact was verified independently on HP: 31 manifest-recorded files passed SHA-256 checks; the GitHub ZIP contained 32 entries including the manifest.
+- New native host exchanged a simulated read-only Chrome response with the existing old local CLI using a unique QA alias. Wrong local credentials were rejected; the authentication token was not forwarded to the browser.
+- All released executables remain **NotSigned**. It is an unsigned QA package, **not a production-ready one-click installer**.
 
-- GitHub Actions built and tested four **unsigned Rust QA executables**.
-- The ZIP includes no production Remote 1 installer and no `DaikiChromeBridge.exe`.
-- These files are **not** established as exact rebuilds of the five installed Remote 1 executables.
-- They should not be described as a complete working installer, an approved SignPath artifact or proof of Chrome integration.
+## Existing privately distributed Vercel installer (separate bytes)
 
-## Existing Remote 1 installer distributed through Vercel
+The existing Remote 1 bootstrap `https://daiki-remote-mcp-installer.vercel.app/install.ps1` returned HTTP 200, parsed without PowerShell errors and passed its non-installing `-CompatibilityCheck -Quiet` preflight on HP; the existing service remained running. It uses different binary hashes from the new GitHub source-built artifact.
 
-Public bootstrap script: https://daiki-remote-mcp-installer.vercel.app/install.ps1
+**Passing a Vercel preflight does not prove installation of the new GitHub release and does not establish SignPath or Microsoft Authenticode signatures.** Do not silently substitute the unsigned QA package for a production installation.
 
-| Check | Observed result |
-|---|---|
-| HTTP response | 200 |
-| PowerShell parse errors | 0 |
-| Bootstrap Authenticode signature | NotSigned |
-| Read-only compatibility test | `-CompatibilityCheck -Quiet` passed |
-| Native executable preflight | Agent, transfer and screen host passed; helper preflight also completed |
-| Installation changes | Script reported `DAIKI_COMPATIBILITY_CHECK_OK; no_installed_changes` |
-| Existing Remote 1 Windows service | Still running after read-only QA |
-| Fresh installation and owner pairing on a clean machine | **Not tested** |
-| Chrome Bridge functional end-to-end QA on a fresh install | **Not tested** |
-| Windows 11 Smart App Control with a complete signed release | **Not tested** |
+## Still not tested on a clean Windows owner device
 
-The maintainer-controlled existing Vercel installer is a separate distribution channel and does **not** establish a public source-to-binary correspondence for SignPath.
+A real fresh installation, secure device enrollment, live Chrome extension UI/tab and form operations using the rebuilt host, service update, uninstall, consent revocation and Windows 11 Smart App Control trust are pending. No security bypasses or production upgrades have been performed.
 
-## Next checks
-
-Publish complete Remote 1 source, including Chrome Bridge, build every actual production artifact through reviewed GitHub Actions, then verify fresh install, authorized Chrome tabs/forms/dialogs, safe file operations, consent, update, revocation, uninstall and Windows security compatibility.
-
-See [Remote 1 scope](REMOTE1_SIGNING_SCOPE.md). **Do not sign or present a partial QA ZIP as the complete product.**
+Future release process: approve complete public source, validate a production installer on authorized isolated devices, obtain SignPath Foundation acceptance, build and sign from trusted GitHub Actions, verify all signatures and hashes, and only then distribute identical signed bytes from GitHub/Vercel.
