@@ -2,7 +2,11 @@ name: Remote 1 .NET and Chrome extension QA (unsigned)
 on:
   push:
     branches:
+      - main
       - audit/remote1-dotnet-20261210-qa
+    paths:
+      - "remote1-dotnet/**"
+      - ".github/workflows/remote1-dotnet-qa.yml"
   pull_request:
     paths:
       - "remote1-dotnet/**"
