@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Daiki / Chrome Bridge</title>
+<style>
+:root{color-scheme:light;--canvas:#f1f1f1;--panel:#fff;--ink:#111;--muted:#666;--rule:#d8d8d8;--field:#f5f5f5;--accent:#111;--accent-ink:#fff;--secondary:#ededed;--soft-shadow:0 12px 30px #00000009}
+body[data-theme="dark"]{color-scheme:dark;--canvas:#0a0a0a;--panel:#191919;--ink:#f9f9f9;--muted:#aaa;--rule:#444;--field:#232323;--accent:#fff;--accent-ink:#070707;--secondary:#292929;--soft-shadow:0 14px 34px #00000044}
+body[data-theme="contrast"]{color-scheme:dark;--canvas:#000;--panel:#000;--ink:#fff;--muted:#fff;--rule:#fff;--field:#000;--accent:#fff;--accent-ink:#000;--secondary:#000;--soft-shadow:none}
+*{box-sizing:border-box}body{width:390px;margin:0;color:var(--ink);font:12px/1.5 "Segoe UI Variable","Segoe UI",Arial,sans-serif;background:var(--canvas);-webkit-font-smoothing:antialiased;transition:background .2s,color .2s}
+button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.masthead{position:relative;isolation:isolate;overflow:hidden;padding:19px 22px 50px;background:#090909;color:#fff;border-bottom:1px solid #464646}
+.masthead:before{content:"";position:absolute;inset:-20px;z-index:-1;opacity:.28;background:repeating-linear-gradient(135deg,transparent 0 26px,#777 27px,transparent 28px);mask-image:linear-gradient(90deg,transparent 28%,black 110%)}
+.masthead:after{content:"D";position:absolute;z-index:-1;right:-3px;bottom:-71px;color:transparent;-webkit-text-stroke:1px #ffffff47;font:900 232px/.8 Arial,sans-serif;letter-spacing:-.11em}
+.micro,.mast-identity,.section-header,.footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.micro{font-size:9px;font-weight:800;letter-spacing:.16em;color:#c5c5c5}.micro span:last-child{color:#fff}
+.mast-identity{margin-top:26px;justify-content:flex-start;gap:14px}
+.monogram{width:47px;height:47px;display:grid;place-items:center;flex:0 0 47px;background:#fff;color:#000;border:1px solid #fff;border-radius:12px;font:900 31px/1 Arial,sans-serif;letter-spacing:-.12em;padding-right:4px;position:relative}
+.monogram:after{content:"";position:absolute;width:10px;height:2px;right:7px;bottom:8px;background:#111;transform:rotate(-40deg)}
+h1{font-size:23px;line-height:1.1;font-weight:780;letter-spacing:-.06em;margin:0}h1 span{font-weight:400}.tagline{margin:6px 0 0;color:#bebebe;font-size:10.5px}
+main{position:relative;margin-top:-27px;display:grid;gap:12px;padding:0 16px 14px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:15px;padding:16px;box-shadow:var(--soft-shadow);transition:background .2s,border .2s}
+.section-header{margin-bottom:13px}.eyebrow,.stamp{font-size:9px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}.stamp{font-family:Consolas,monospace;letter-spacing:.03em}
+.status-line{display:flex;align-items:center;gap:11px}.beacon{width:10px;height:10px;border:2px solid var(--panel);background:#777;outline:1px solid var(--muted);border-radius:50%;box-shadow:0 0 0 4px var(--field);flex:0 0 auto}
+body[data-mode="active"] .beacon{background:var(--ink);box-shadow:0 0 0 5px var(--secondary);animation:live 1.5s ease-in-out infinite}body[data-mode="ready"] .beacon{background:var(--ink)}
+#status{font-size:17px;line-height:1.2;letter-spacing:-.035em;font-weight:750}#status-sub{font-size:10.5px;color:var(--muted);margin:8px 0 0 22px}
+.rule-bar{height:2px;background:linear-gradient(90deg,var(--ink) 0%,var(--ink) 61%,var(--rule) 61%,var(--rule) 100%);margin-top:17px}
+.variant-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;border:1px solid var(--rule);background:var(--field);border-radius:11px}
+.variant-picker button{min-height:33px;padding:5px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:10px;font-weight:750;border-radius:7px;letter-spacing:.01em}
+.variant-picker button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 2px 6px #00000019}
+.variant-picker button:hover:not([aria-pressed="true"]){border-color:var(--rule);color:var(--ink)}
+.theme-explain{color:var(--muted);font-size:10px;line-height:1.5;margin:9px 0 0}
+label{display:block;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.13em;margin-bottom:8px}
+.alias-wrap{position:relative}#alias{height:42px;width:100%;border-radius:10px;border:1px solid var(--rule);background:var(--field);padding:0 43px 0 13px;color:var(--ink);font-size:13px;font-weight:760}
+.alias-wrap:after{content:"ID";position:absolute;right:14px;top:14px;font:800 10px Consolas,monospace;color:var(--muted)}
+.help{font-size:10.5px;color:var(--muted);margin:11px 0 13px;line-height:1.6}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{min-height:42px;border:1px solid var(--rule);border-radius:10px;font-size:11px;font-weight:750;transition:background .16s,color .16s,transform .16s}
+.actions button:hover:not(:disabled){transform:translateY(-1px)}button:disabled{opacity:.53;cursor:default}
+#enable{grid-column:1/-1;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#stop{background:var(--secondary);color:var(--ink)}#preview-button{background:var(--panel);color:var(--ink)}
+#preview{display:block;width:100%;max-height:180px;object-fit:contain;border:1px solid var(--rule);border-radius:10px;margin-top:10px}#preview[hidden]{display:none}
+#info{white-space:pre-wrap;color:var(--muted);font-size:10.5px;margin-top:11px}#info:empty{display:none}
+.footer{font-size:9px;color:var(--muted);padding:2px 3px;letter-spacing:.06em}.footer strong{font-size:9px;letter-spacing:.12em}
+@keyframes live{50%{box-shadow:0 0 0 8px var(--secondary)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style></head>
+<body data-mode="checking" data-theme="dark">
+<header class="masthead"><div class="micro"><span>DAIKI / CONTROL SYSTEMS</span><span>MODULE 01</span></div><div class="mast-identity"><div class="monogram" aria-hidden="true">D</div><div><h1>Chrome <span>Bridge.</span></h1><p class="tagline">Operator interface · Sesión autorizada</p></div></div></header>
+<main><section class="panel"><div class="section-header"><span class="eyebrow">01 / Estado del puente</span><span class="stamp">LIVE LINK</span></div><div class="status-line"><span class="beacon" aria-hidden="true"></span><div id="status" role="status" aria-live="polite">Comprobando conexión…</div></div><div id="status-sub">Sincronizando con Daiki Remote</div><div class="rule-bar" aria-hidden="true"></div></section>
+<section class="panel" aria-label="Apariencia"><div class="section-header"><span class="eyebrow">02 / Apariencia</span><span class="stamp">MONOCHROME</span></div><div class="variant-picker" role="group" aria-label="Variante visual"><button type="button" data-variant="dark" aria-pressed="true">Oscuro</button><button type="button" data-variant="light" aria-pressed="false">Claro</button><button type="button" data-variant="contrast" aria-pressed="false">Contraste +</button></div><p class="theme-explain">Blanco, negro y escala de grises. Se aplica también al indicador flotante.</p></section>
+<section class="panel"><div class="section-header"><span class="eyebrow">03 / Acceso del perfil</span><span class="stamp">PERSISTENT</span></div><label for="alias">IDENTIFICADOR DE CHROME</label><div class="alias-wrap"><input id="alias" spellcheck="false" maxlength="32" value="daiki" autocomplete="off"></div><p class="help">Autorización persistente. El indicador permanece estable mientras Daiki controla la pestaña, sin agrupar ni activar otras pestañas. Puedes detener el acceso cuando quieras.</p><div class="actions"><button type="button" id="enable">Autorizar este perfil</button><button type="button" id="stop">Detener acceso</button><button type="button" id="preview-button">Vista previa</button></div><img id="preview" hidden alt="Vista previa de la pestaña activa"><button type="button" id="universal-panel" style="width:100%;margin-top:10px;padding:10px">Archivos autorizados</button><div id="info" role="status" aria-live="polite"></div></section>
+<footer class="footer"><strong>DAIKI REMOTE</strong><span>CHROME BRIDGE / 0.6.28</span><span>LOCAL · CONTROL</span></footer></main>
+<script src="popup.js"></script></body></html>

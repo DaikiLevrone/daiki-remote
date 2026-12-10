@@ -1,0 +1,1 @@
+globalThis.DAIKI_GOOGLE_QA_ENABLED=false;

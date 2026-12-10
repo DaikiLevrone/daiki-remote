@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+.artifacts/
+*.exe
+*.dll
+*.pdb
+*.zip
+
+__pycache__/
+*.pyc
