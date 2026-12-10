@@ -88,21 +88,19 @@ jobs:
         run: ./remote1-dotnet/installer/verify-release-package.ps1 -PackageRoot remote1-dotnet/.artifacts/unsigned -SandboxCopy
       - name: Verify Chrome native messaging authorization protocol
         run: python remote1-dotnet/tools/qa-native-host.py remote1-dotnet/.artifacts/unsigned/DaikiChromeBridge.exe
-      - name: Assemble complete five-component signing payload
+      - name: Prepare exactly six approved signing targets (exclude legacy Vercel scripts)
         run: |
-          New-Item -ItemType Directory -Path dist -Force | Out-Null
-          Copy-Item -Path 'remote1-dotnet/.artifacts/unsigned/*' -Destination dist -Recurse
-          $required = @('DaikiRemoteAgent.exe','DaikiReadTools.exe','DaikiFileTransfer.exe','DaikiScreenHost.exe','DaikiChromeBridge.exe')
-          foreach ($name in $required) {
-            if (-not (Test-Path (Join-Path dist $name))) { throw "Missing release binary $name" }
-          }
-          if (@(Get-ChildItem 'dist/chrome-extension' -File).Count -ne 18) { throw 'Chrome extension incomplete' }
-      - name: Upload unsigned source-provenanced artifact
+          ./tools/prepare-signpath-remote1.ps1 -UnsignedRoot remote1-dotnet/.artifacts/unsigned -OutputDirectory dist/signpath
+          $expected = @('DaikiRemoteAgent.exe','DaikiReadTools.exe','DaikiFileTransfer.exe','DaikiScreenHost.exe','DaikiChromeBridge.exe','register-chrome-native-host.ps1')
+          $actual = @(Get-ChildItem dist/signpath -File | Select-Object -ExpandProperty Name)
+          if ($actual.Count -ne $expected.Count) { throw 'Signing artifact must contain exactly six reviewed files' }
+          foreach ($name in $expected) { if ($actual -cnotcontains $name) { throw "Signing target missing $name" } }
+      - name: Upload source-provenanced signing-only artifact ZIP
         id: unsigned
         uses: actions/upload-artifact@v4
         with:
-          name: daiki-remote1-five-components-for-signpath
-          path: dist/**
+          name: daiki-remote1-six-approved-signing-targets
+          path: dist/signpath/*
           if-no-files-found: error
           retention-days: 14
       - name: Submit to SignPath (requires Foundation acceptance and release-by-release approval)
@@ -116,21 +114,13 @@ jobs:
           github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
           wait-for-completion: true
           output-artifact-directory: signed
-      - name: Reject signed output without all five valid Authenticode signatures
+      - name: Validate all five EXEs and the signed Chrome registration script
         run: |
-          $required = @('DaikiRemoteAgent.exe','DaikiReadTools.exe','DaikiFileTransfer.exe','DaikiScreenHost.exe','DaikiChromeBridge.exe')
-          $actual = @(Get-ChildItem -LiteralPath signed -Filter *.exe -File -Recurse)
-          if ($actual.Count -ne $required.Count) { throw 'All five Remote 1 components must be signed.' }
-          foreach ($name in $required) {
-            $matches = @($actual | Where-Object { $_.Name -ceq $name })
-            if ($matches.Count -ne 1) { throw "Missing signed executable $name" }
-            $sig = Get-AuthenticodeSignature -LiteralPath $matches[0].FullName
-            if ($sig.Status -ne 'Valid') { throw "Signer verification failed for $name" }
-          }
-      - name: Upload signed verified artifacts only
+          ./tools/verify-signed-remote1.ps1 -SignedDirectory signed -ExpectedSigner 'SignPath Foundation'
+      - name: Upload newly hashed, approved signed artifacts only
         uses: actions/upload-artifact@v4
         with:
-          name: daiki-remote1-five-components-signpath-approved
+          name: daiki-remote1-six-signed-targets-approved
           path: signed/**
           if-no-files-found: error
           retention-days: 30
