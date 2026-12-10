@@ -29,103 +29,7 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          if ($env:RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+
-      - name: Checkout immutable reviewed tag
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.release_tag }}
-          persist-credentials: false
-      - name: Fail closed until full production release has been approved
-        run: |
-          $release = 'release/remote1-artifacts.json'
-          if (-not (Test-Path -LiteralPath $release -PathType Leaf)) {
-            throw 'Signing blocked: Remote 1 production provenance and clean-install QA gate missing.'
-          }
-          $manifest = Get-Content -LiteralPath $release -Raw | ConvertFrom-Json
-          $required = @('DaikiRemoteAgent.exe','DaikiReadTools.exe','DaikiFileTransfer.exe','DaikiScreenHost.exe','DaikiChromeBridge.exe')
-          if ($manifest.version -cne $env:RELEASE_TAG) {
-            throw 'Reviewed release version does not match requested tag.'
-          }
-          if (@($manifest.executables).Count -ne $required.Count) {
-            throw 'Complete five-executable release manifest required.'
-          }
-          foreach ($file in $required) {
-            if (@($manifest.executables) -cnotcontains $file) { throw "Missing signed product component: $file" }
-          }
-          if ($manifest.clean_install_qa_passed -ne $true -or $manifest.chrome_ui_qa_passed -ne $true) {
-            throw 'Explicit clean install and Chrome integration QA approval missing.'
-          }
-        env:
-          RELEASE_TAG: ${{ inputs.release_tag }}
-      - name: Scan public source for credentials
-        run: python tools/scan-secrets.py --source . --output "$env:RUNNER_TEMP\daiki-secret-scan.json"
-      - name: Set up .NET 10 SDK
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: "10.0.x"
-      - name: Verify public Remote 1 source
-        run: ./remote1-dotnet/tools/check-public-source.ps1 -Root remote1-dotnet
-      - name: Restore all five Windows executable projects
-        run: |
-          foreach ($project in @(
-            'agent/DaikiRemoteAgent.csproj',
-            'readtools/DaikiReadTools.csproj',
-            'transfer/DaikiFileTransfer.csproj',
-            'screenhost/DaikiScreenHost.csproj',
-            'chrome-native-host/DaikiChromeBridge.csproj'
-          )) {
-            dotnet restore (Join-Path remote1-dotnet $project) --runtime win-x64 --force-evaluate
-            if ($LASTEXITCODE -ne 0) { throw "Restore failed: $project" }
-          }
-      - name: Build the complete Remote 1 source-derived unsigned artifact
-        env:
-          RELEASE_TAG: ${{ inputs.release_tag }}
-        run: |
-          $version = $env:RELEASE_TAG.Substring(1)
-          ./remote1-dotnet/tools/build-release.ps1 -Version $version
-      - name: Verify package SHA-256 and isolated install staging
-        run: ./remote1-dotnet/installer/verify-release-package.ps1 -PackageRoot remote1-dotnet/.artifacts/unsigned -SandboxCopy
-      - name: Verify Chrome native messaging authorization protocol
-        run: python remote1-dotnet/tools/qa-native-host.py remote1-dotnet/.artifacts/unsigned/DaikiChromeBridge.exe
-      - name: Prepare exactly six approved signing targets (exclude legacy Vercel scripts)
-        run: |
-          ./tools/prepare-signpath-remote1.ps1 -UnsignedRoot remote1-dotnet/.artifacts/unsigned -OutputDirectory dist/signpath
-          $expected = @('DaikiRemoteAgent.exe','DaikiReadTools.exe','DaikiFileTransfer.exe','DaikiScreenHost.exe','DaikiChromeBridge.exe','register-chrome-native-host.ps1')
-          $actual = @(Get-ChildItem dist/signpath -File | Select-Object -ExpandProperty Name)
-          if ($actual.Count -ne $expected.Count) { throw 'Signing artifact must contain exactly six reviewed files' }
-          foreach ($name in $expected) { if ($actual -cnotcontains $name) { throw "Signing target missing $name" } }
-      - name: Upload source-provenanced signing-only artifact ZIP
-        id: unsigned
-        uses: actions/upload-artifact@v4
-        with:
-          name: daiki-remote1-six-approved-signing-targets
-          path: dist/signpath/*
-          if-no-files-found: error
-          retention-days: 14
-      - name: Submit to SignPath (requires Foundation acceptance and release-by-release approval)
-        uses: signpath/github-action-submit-signing-request@v3
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
-          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
-          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
-          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
-          parameters: |
-            version: "${{ steps.version.outputs.version }}"
-          wait-for-completion: true
-          output-artifact-directory: signed
-      - name: Validate all five EXEs and the signed Chrome registration script
-        run: |
-          ./tools/verify-signed-remote1.ps1 -SignedDirectory signed -ExpectedSigner 'SignPath Foundation'
-      - name: Upload newly hashed, approved signed artifacts only
-        uses: actions/upload-artifact@v4
-        with:
-          name: daiki-remote1-six-signed-targets-approved
-          path: signed/**
-          if-no-files-found: error
-          retention-days: 30
-) {
+          if ($env:RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
             throw 'SignPath production releases require a stable reviewed vX.Y.Z tag; QA tags are forbidden.'
           }
           ('version='+$env:RELEASE_TAG.Substring(1)) | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
@@ -210,6 +114,8 @@ jobs:
           signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
           artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
           github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          parameters: |
+            version: "${{ steps.version.outputs.version }}"
           wait-for-completion: true
           output-artifact-directory: signed
       - name: Validate all five EXEs and the signed Chrome registration script
