@@ -22,7 +22,7 @@ Two existing installer endpoints hosted on Vercel were examined without changing
 | PowerShell syntax errors | 0 | 0 |
 | Script Authenticode | NotSigned | NotSigned |
 | Supported read-only test option | `-CompatibilityCheck -Quiet` | `-CheckOnly`, `-VerifyAssets` |
-| Observed result on maintainer HP | Not established as a clean install | `-CheckOnly`: compatible; `-VerifyAssets`: downloaded assets and release hashes verified; `installed=false` |
+| Observed result on maintainer HP | `-CompatibilityCheck -Quiet`: verified all distributed components, completed executable preflight for agent, transfer and screen host; emitted `DAIKI_COMPATIBILITY_CHECK_OK; no_installed_changes`. | `-CheckOnly`: compatible; `-VerifyAssets`: downloaded assets and release hashes verified; `installed=false`. |
 | Full fresh-install, enrollment and uninstall test | **Not verified** | **Not verified** |
 
 The current Remote 2 manifest uses its own RSA/SHA-256 integrity verification. This is **not** a Microsoft Authenticode signature and should not be described as one.
