@@ -73,7 +73,7 @@ jobs:
             if ($info.ProductName -cne 'Daiki Remote') {
               throw "Incorrect product name on $name : $($info.ProductName)"
             }
-            if (-not $info.ProductVersion -or $info.ProductVersion -notmatch '^0\\.6\\.40(\\.|$)') {
+            if (-not $info.ProductVersion -or $info.ProductVersion -notmatch '^0\.6\.40(\.|$)') {
               throw "Unexpected product version on $name : $($info.ProductVersion)"
             }
             $versions += $info.ProductVersion
