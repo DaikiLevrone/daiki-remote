@@ -33,11 +33,42 @@ try{
  }
  Write-Output 'QA_TRANSFER_EXECUTION_PASS'
  $read=Join-Path $sandbox 'DaikiReadTools.exe'
- $result=@(& $read --operation get_agent_version --json '{}' 2>&1)
+ $result=@(& $read --version 2>&1)
  if($LASTEXITCODE -ne 0 -or [string]($result -join ' ') -notmatch 'DaikiReadTools'){
-  throw 'readtools_version_selftest_failed'
+  throw 'readtools_unconfigured_version_probe_failed'
  }
- Write-Output 'QA_READTOOLS_EXECUTION_PASS'
+ Write-Output 'QA_READTOOLS_CLEAN_STARTUP_PASS'
+ # Only on a disposable GitHub-hosted runner, create a temporary authorized
+ # fixture in ProgramData. Never create it on HP or any self-hosted runner.
+ if([string]$env:GITHUB_ACTIONS -ceq 'true' -and [string]$env:RUNNER_ENVIRONMENT -ceq 'github-hosted'){
+  $stateRoot=Join-Path ([Environment]::GetFolderPath('CommonApplicationData')) 'DaikiRemoteMCP'
+  if(Test-Path -LiteralPath $stateRoot){throw 'qa_runner_has_existing_daiki_state'}
+  $fixture=Join-Path $stateRoot 'agent.json'
+  New-Item -Path $stateRoot -ItemType Directory -ErrorAction Stop|Out-Null
+  try {
+   $jobs=Join-Path $sandbox 'jobs'
+   $cfg=[ordered]@{
+    Server='https://example.invalid'
+    DeviceId='qa-sandbox-device'
+    AllowedRoots=@($sandbox)
+    AllowedExecutables=@()
+    JobRoot=$jobs
+    FileAccessMode='workdir_only'
+   }
+   $cfg|ConvertTo-Json -Depth 4|Set-Content -LiteralPath $fixture -Encoding UTF8
+   $actual=@(& $read --operation get_agent_version --json '{}' 2>&1)
+   if($LASTEXITCODE -ne 0 -or [string]($actual -join ' ') -notmatch 'DaikiReadTools'){
+    throw 'readtools_clean_runner_configured_operation_failed'
+   }
+   Write-Output 'QA_READTOOLS_OWNER_CONFIG_FIXTURE_EXECUTION_PASS'
+  }finally{
+   Remove-Item -LiteralPath $fixture -Force -ErrorAction SilentlyContinue
+   if((Test-Path -LiteralPath $stateRoot) -and
+      @(Get-ChildItem -LiteralPath $stateRoot -Force).Count -eq 0){
+    Remove-Item -LiteralPath $stateRoot -Force -ErrorAction Stop
+   }
+  }
+ }
  $regscript=Join-Path $sandbox 'register-chrome-native-host.ps1'
  $native=Join-Path $sandbox 'DaikiChromeBridge.exe'
  $regcheck=(& $regscript -HostExe $native -ExtensionId 'gbdnoekimjdmicfhajmbdinffmanmmfn' -CheckOnly|Out-String)|ConvertFrom-Json
