@@ -42,7 +42,11 @@ $registryCreated=$false
 $oldToken=$env:DAIKI_BRIDGE_TOKEN_FILE
 try{
  New-Item -Path $nativeDirectory,$profile -ItemType Directory -ErrorAction Stop|Out-Null
- $token=Convert.ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)).ToLowerInvariant()
+ $randomBytes=New-Object byte[] 32
+ $rng=[Security.Cryptography.RandomNumberGenerator]::Create()
+ try{$rng.GetBytes($randomBytes)}finally{$rng.Dispose()}
+ $token=([BitConverter]::ToString($randomBytes)).Replace('-','').ToLowerInvariant()
+ [Array]::Clear($randomBytes,0,$randomBytes.Length)
  [IO.File]::WriteAllText($tokenFile,$token,[Text.Encoding]::ASCII)
  $env:DAIKI_BRIDGE_TOKEN_FILE=$tokenFile
  $manifest=[ordered]@{
@@ -52,7 +56,7 @@ try{
   type='stdio'
   allowed_origins=@('chrome-extension://'+$extensionId+'/')
  }
- [IO.File]::WriteAllText($manifestFile,($manifest|ConvertTo-Json -Depth 3),[Text.Encoding]::UTF8)
+ [IO.File]::WriteAllText($manifestFile,($manifest|ConvertTo-Json -Depth 3),[Text.UTF8Encoding]::new($false))
  New-Item -Path $registry -Force -ErrorAction Stop|Out-Null
  $registryCreated=$true
  Set-Item -LiteralPath $registry -Value $manifestFile -ErrorAction Stop
