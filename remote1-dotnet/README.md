@@ -9,12 +9,12 @@ application that connects owner-authorized devices to an MCP-compatible assistan
 It provides local file and document operations, process diagnostics, permitted
 commands, opt-in screen viewing, and file-transfer functionality.
 
-**Latest source-built QA release (GitHub):** https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.2
+**Latest source-built QA release (GitHub):** https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.3
 
 **Legacy hosted Vercel installer:** https://daiki-remote-mcp-installer.vercel.app/ — uses different private deployment bytes and is **not** a trusted mirror of this source-built preview.
 
 **Current distribution status:** The downloadable Windows application is
-**unsigned**. A SignPath Foundation code-signing application is being prepared;
+**unsigned**. A SignPath Foundation code-signing application is drafted but has **not** been submitted;
 approval is **not** yet granted. A SHA-256 digest proves downloaded-file integrity,
 but does not confer Windows Smart App Control trust.
 

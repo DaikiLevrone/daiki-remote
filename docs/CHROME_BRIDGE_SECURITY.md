@@ -8,4 +8,4 @@ Chrome launches the local host using its registered native messaging manifest an
 
 **Risks and review needed:** The extension requests broad host access to support permitted automation. Source reviewers must evaluate the exact origin/access policy, browser data handling, overlay/screen consent, retention of commands, privacy of local token material, extension-ID stability and registry ACLs before production deployment. SignPath approval, Authenticode signatures and public source alone do not grant authorization for browser control.
 
-**Current distribution:** https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.2 (unsigned QA). No production signed build is available.
+**Current distribution:** https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.3 (unsigned QA). No production signed build is available.

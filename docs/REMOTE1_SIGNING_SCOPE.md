@@ -1,6 +1,6 @@
 # SignPath Foundation — Daiki Remote 1 (MCP) only
 
-**Current status, December 10, 2026:** public source and an unsigned five-component Windows QA release are available. There is **no SignPath Foundation approval, certificate, trusted installer or signed binary**.
+**Current status, December 11, 2026:** public source and an unsigned five-component Windows QA release are available. There is **no SignPath Foundation approval, certificate, trusted installer or signed binary**.
 
 ## Requested product scope
 
@@ -16,9 +16,11 @@ The associated JavaScript Chrome extension has 18 source files. The product also
 
 ## Provenance and tests
 
-Public code: [remote1-dotnet](../remote1-dotnet). Public QA release: [v0.6.40-qa.2](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.2), sourced from audited commit `55369673b494fa538c85c1e933e9199851ad9518`.
+Public code: [remote1-dotnet](../remote1-dotnet). Public QA release: [v0.6.40-qa.3](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.3), sourced from audited commit `3144757de420a4834a9c2a4a1bbb556afaab8b90`.
 
-[Windows CI run 48613437819](https://github.com/DaikiLevrone/daiki-remote/actions/runs/48613437819) successfully built all five Native AOT executables, parsed seven PowerShell installer/verification scripts, checked fifteen JavaScript scripts, validated package hashes, copied and removed the package in an isolated sandbox and passed native-host authentication/framing QA. On the maintainer HP, the new host also successfully answered an existing legacy Chrome CLI command in a separate QA pipe without replacing production binaries.
+[Windows CI run 48814790565](https://github.com/DaikiLevrone/daiki-remote/actions/runs/48814790565) successfully built all five Native AOT executables, parsed seven PowerShell installer/verification scripts, checked fifteen JavaScript scripts, validated package hashes, copied and removed the package in an isolated sandbox and passed native-host authentication/framing QA. On the maintainer HP, the new host also successfully answered an existing legacy Chrome CLI command in a separate QA pipe without replacing production binaries.
+
+The current source-built QA has also passed a fresh offline installation, command-line smoke checks and strict safe uninstall on a GitHub-hosted disposable Windows 2022 runner. This DOES NOT mean a full device-enrolled Windows service has been installed or tested.
 
 The source scanner reported zero high-risk credential matches. Build-time endpoint defaults are fail-closed. The Chrome host verifies the local restricted token, strips it before passing commands to the browser, and relies on Chrome native-messaging allowed origins and separate extension authorization.
 

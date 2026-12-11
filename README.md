@@ -6,11 +6,11 @@ Daiki Remote provides owner-authorized remote management for Windows devices. Th
 
 ## Signing application scope — Daiki Remote 1 (MCP) ONLY
 
-The SignPath Foundation application and future signed distribution are scoped **only to Daiki Remote 1 (MCP)**. The complete target must retain Chrome Bridge integration, owner-authorized browser automation, service/agent commands, reading/file transfer and optional screen access with consent. The older `v0.1.0-qa.1` release was a partial Rust source snapshot and is **not equivalent to the installed Remote 1 components**. The newer [five-component .NET QA release](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.2) includes source-built `DaikiChromeBridge.exe`, but is unsigned and has **not yet passed full owner-enrolled installation, live Chrome integration, service update and removal testing**. See [current Remote 1 source/signing scope](docs/REMOTE1_SIGNING_SCOPE.md) and [installer QA](docs/INSTALLER_VERIFICATION.md).
+The SignPath Foundation application and future signed distribution are scoped **only to Daiki Remote 1 (MCP)**. The complete target must retain Chrome Bridge integration, owner-authorized browser automation, service/agent commands, reading/file transfer and optional screen access with consent. The older `v0.1.0-qa.1` release was a partial Rust source snapshot and is **not equivalent to the installed Remote 1 components**. The newer [five-component .NET QA release](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.3) includes source-built `DaikiChromeBridge.exe`, but is unsigned and has **not yet passed full owner-enrolled installation, live Chrome integration, service update and removal testing**. See [current Remote 1 source/signing scope](docs/REMOTE1_SIGNING_SCOPE.md) and [installer QA](docs/INSTALLER_VERIFICATION.md).
 
 ## Current status
 
-- **Latest complete five-binary source-built Remote 1 QA:** [v0.6.40-qa.2](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.2). The new [remote1-dotnet](remote1-dotnet/) source directory builds DaikiRemoteAgent, DaikiReadTools, DaikiFileTransfer, DaikiScreenHost, and **DaikiChromeBridge**. It also contains 18 Chrome extension files, the native host template, installer source and local verification tools. [GitHub CI 48613437819](https://github.com/DaikiLevrone/daiki-remote/actions/runs/48613437819) passed five-component compilation, native messaging authentication, file hashes and sandbox-copy QA. This is **UNSIGNED QA**, not a tested one-click production installer.
+- **Latest complete five-binary source-built Remote 1 QA:** [v0.6.40-qa.3](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.3). The new [remote1-dotnet](remote1-dotnet/) source directory builds DaikiRemoteAgent, DaikiReadTools, DaikiFileTransfer, DaikiScreenHost, and **DaikiChromeBridge**. It also contains 18 Chrome extension files, the native host template, installer source and local verification tools. [GitHub CI 48814790565](https://github.com/DaikiLevrone/daiki-remote/actions/runs/48814790565) passed five-component compilation, native messaging authentication, file hashes, fresh temporary offline install, ReadTools and FileTransfer smoke checks, and safe uninstall QA. This is **UNSIGNED QA**, not a tested one-click production installer.
 - **Only Daiki Remote 1 MCP is included in the SignPath application scope.** The separate Remote 2 edition is excluded.
 
 - Source is staged from the maintainer-controlled Rust workspace and is **not** identical to previously distributed unsigned executables.
@@ -32,7 +32,7 @@ The SignPath Foundation application and future signed distribution are scoped **
 - [SignPath application draft](docs/SIGNPATH_APPLICATION_DRAFT.md)
 - [Release checklist](docs/RELEASE_CHECKLIST.md)
 - [Chrome Bridge security and QA](docs/CHROME_BRIDGE_SECURITY.md)
-- [Current source-built Remote 1 QA release](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.2)
+- [Current source-built Remote 1 QA release](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.3)
 - [Unsigned Windows QA download](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.1.0-qa.1)
 
 ## Code signing policy

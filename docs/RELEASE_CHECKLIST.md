@@ -1,12 +1,13 @@
 # Release checklist — SignPath Foundation (Daiki Remote 1 MCP ONLY)
 
-The signing target is **Daiki Remote 1 (MCP)** with Chrome Bridge, not any other edition. The current public Rust QA subset is not yet the full Remote 1 product. See [the authoritative scope](REMOTE1_SIGNING_SCOPE.md).
+The signing target is **Daiki Remote 1 (MCP)** with Chrome Bridge, not any other edition. The historic Rust-only QA preview is not the full Remote 1 product. The current Remote 1 .NET QA archive contains all five source-buildable executable projects, while production installer/enrollment readiness remains unverified. See [the authoritative scope](REMOTE1_SIGNING_SCOPE.md).
 
 - [x] Publish source-buildable projects for the five Remote 1 Windows binaries including **DaikiChromeBridge.exe**. Exact source equivalence to previously deployed binaries remains unproven; the QA source build is a separate reviewed release.
-- [x] Build and verify all five Remote 1 QA Windows binaries in [GitHub Actions run 48613437819](https://github.com/DaikiLevrone/daiki-remote/actions/runs/48613437819), including native messaging auth and package hash/sandbox QA.
+- [x] Build and verify all five Remote 1 QA Windows binaries in [GitHub Actions run 48814790565](https://github.com/DaikiLevrone/daiki-remote/actions/runs/48814790565), including native messaging auth and package hash/sandbox QA.
 - [ ] Preserve owner-authorized Chrome tab/background/form/dialog functionality; run isolated Chrome Bridge integration QA.
+- [x] Add and test a **temporary offline QA installation and strict uninstall**, including smoke tests on a disposable GitHub-hosted Windows machine. No production service or Chrome registry changes.
 - [ ] Rebuild and test the Remote 1 installer, updater and enrollment without altering existing deployed devices.
-- [x] Publish the complete **unsigned, source-built five-component QA archive** with extension and SHA-256 checksums: [v0.6.40-qa.2](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.2).
+- [x] Publish the complete **unsigned, source-built five-component QA archive** with extension and SHA-256 checksums: [v0.6.40-qa.3](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.3).
 - [ ] Publish a production-ready **signed** installer with identical GitHub and Vercel distributed bytes after SignPath acceptance and clean installation/consent QA.
 
 
@@ -36,4 +37,4 @@ The signing target is **Daiki Remote 1 (MCP)** with Chrome Bridge, not any other
 - [ ] Validate signed EXE/MSI on Windows 11 with Smart App Control enabled.
 - [ ] Rebuild and re-sign release manifests after executable signing; publish final QA evidence.
 
-**The public repository and an unsigned QA pre-release exist. No SignPath approval, signed binary or production-ready release is claimed.**
+**The public repository and an unsigned five-executable QA pre-release with temporary offline installer tests exist. No SignPath approval, signed binary or production-ready release is claimed.**
