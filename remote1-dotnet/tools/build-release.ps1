@@ -35,7 +35,7 @@ foreach($part in $parts){
  $manifest.files[$part.name]=@{sha256=$hash;size=(Get-Item (Join-Path $out $part.name)).Length}
  Write-Output ('BUILD_OK='+$part.name+';SHA256='+$hash)
 }
-foreach($name in @('install.ps1','auto-update.ps1','agent-bootstrap.ps1','repair-loader.ps1','uninstall.ps1','register-chrome-native-host.ps1','verify-release-package.ps1')){
+foreach($name in @('install.ps1','auto-update.ps1','agent-bootstrap.ps1','repair-loader.ps1','uninstall.ps1','register-chrome-native-host.ps1','verify-release-package.ps1','install-offline-qa.ps1','uninstall-offline-qa.ps1')){
  $src=Join-Path (Join-Path $root 'installer') $name
  if(-not(Test-Path $src)){throw ('Missing script '+$name)}
  Copy-Item -LiteralPath $src -Destination (Join-Path $out $name)
