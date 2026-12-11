@@ -44,9 +44,14 @@ try{
   $stateRoot=Join-Path ([Environment]::GetFolderPath('CommonApplicationData')) 'DaikiRemoteMCP'
   if(Test-Path -LiteralPath $stateRoot){throw 'qa_runner_has_existing_daiki_state'}
   $fixture=Join-Path $stateRoot 'agent.json'
+  $jobs=$null
+  $qaTelemetry=$null
   New-Item -Path $stateRoot -ItemType Directory -ErrorAction Stop|Out-Null
   try {
    $jobs=Join-Path $sandbox 'jobs'
+   New-Item -Path $jobs -ItemType Directory -ErrorAction Stop|Out-Null
+   $qaTelemetry=Join-Path $jobs 'setting_telemetryEnabled.txt'
+   [IO.File]::WriteAllText($qaTelemetry,'false',[Text.Encoding]::ASCII)
    $cfg=[ordered]@{
     Server='https://example.invalid'
     DeviceId='qa-sandbox-device'
@@ -62,6 +67,16 @@ try{
    }
    Write-Output 'QA_READTOOLS_OWNER_CONFIG_FIXTURE_EXECUTION_PASS'
   }finally{
+   # A real ReadTools command would normally record telemetry under JobRoot.
+   # The QA sandbox disables it explicitly and removes its preference file;
+   # the strict uninstaller still rejects any unexpected files.
+   if($qaTelemetry -and (Test-Path -LiteralPath $qaTelemetry)){
+    Remove-Item -LiteralPath $qaTelemetry -Force -ErrorAction Stop
+   }
+   if($jobs -and (Test-Path -LiteralPath $jobs) -and
+      @(Get-ChildItem -LiteralPath $jobs -Force).Count -eq 0){
+    Remove-Item -LiteralPath $jobs -Force -ErrorAction Stop
+   }
    Remove-Item -LiteralPath $fixture -Force -ErrorAction SilentlyContinue
    if((Test-Path -LiteralPath $stateRoot) -and
       @(Get-ChildItem -LiteralPath $stateRoot -Force).Count -eq 0){
