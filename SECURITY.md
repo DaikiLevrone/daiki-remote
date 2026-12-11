@@ -1,6 +1,6 @@
 # Security policy
 
-This is an **unsigned pre-release staging snapshot**, with no officially supported public release yet.
+This is an **open-source public QA project with unsigned Windows pre-releases**. The [five-component Remote 1 QA](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.2) is not a production-ready installer, has not been signed by SignPath Foundation, and is not an endorsement of the deployed private Vercel installer.
 
 The agent can perform privileged Windows administration, read data, transfer files and interact with a browser when authorized. Such abilities require strong authentication, least-privilege controls, auditable owner consent, and revocable enrollment.
 
