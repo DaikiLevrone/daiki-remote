@@ -102,6 +102,8 @@ jobs:
         run: python tools/qa-native-host.py
       - name: Exercise Windows service install, DPAPI provision, start, stop and deletion on disposable runner
         run: ./tools/qa-windows-service-lifecycle.ps1 -PackageRoot .artifacts/unsigned
+      - name: Real Chrome popup authorization, native messaging and revocation in disposable profile
+        run: ./tools/qa-chrome-popup-e2e.ps1 -PackageRoot .artifacts/unsigned
       - name: Upload unsigned five-component source-based QA bundle (NOT a signed installer)
         uses: actions/upload-artifact@v4
         with:
