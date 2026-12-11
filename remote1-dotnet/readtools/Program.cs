@@ -781,6 +781,12 @@ class Program {
   if(argv.Length==1&&argv[0]=="--qa-native")return NativeQa();
 #endif
   if(argv.Length==3&&argv[0]=="--host")return Host(argv[1],argv[2]);
+  // A safe identity probe that does not require enrollment, credentials,
+  // filesystem permissions, or the installed Windows agent configuration.
+  if(argv.Length==1 && argv[0]=="--version"){
+   Console.WriteLine(ReleaseIdentity.VersionLabel("DaikiReadTools")+" self-contained on-demand");
+   return 0;
+  }
   try{
    if(argv.Length!=4||argv[0]!="--operation"||argv[2]!="--json")throw new ArgumentException("Usage: --operation OP --json JSON");
    var config=JsonDocument.Parse(File.ReadAllText(@"C:\ProgramData\DaikiRemoteMCP\agent.json"));

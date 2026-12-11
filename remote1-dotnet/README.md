@@ -9,7 +9,9 @@ application that connects owner-authorized devices to an MCP-compatible assistan
 It provides local file and document operations, process diagnostics, permitted
 commands, opt-in screen viewing, and file-transfer functionality.
 
-**Official homepage and downloads:** https://daiki-remote-mcp-installer.vercel.app/
+**Latest source-built QA release (GitHub):** https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.2
+
+**Legacy hosted Vercel installer:** https://daiki-remote-mcp-installer.vercel.app/ — uses different private deployment bytes and is **not** a trusted mirror of this source-built preview.
 
 **Current distribution status:** The downloadable Windows application is
 **unsigned**. A SignPath Foundation code-signing application is being prepared;
@@ -43,6 +45,20 @@ pwsh -File tools/build-release.ps1
 The source build emits five EXEs, 18 Chrome extension files, a SHA-256 manifest and an unsigned QA archive under
 `.artifacts/`. GitHub Actions runs the same commands on a Windows-hosted runner.
 No token or signing credential is required for the unsigned build.
+
+## Isolated offline install and removal QA
+
+The source-built unsigned archive includes `install-offline-qa.ps1` and `uninstall-offline-qa.ps1`. They install only into a newly generated `daiki-remote1-qa-<GUID>` folder directly under the Windows temporary directory; they do **not** install or start services, register Chrome, enroll a device, alter permissions, disable Windows security, or change existing installations.
+
+For an owner-authorized QA test on Windows, unpack the GitHub QA ZIP and run:
+
+```powershell
+$folder = Join-Path ([IO.Path]::GetTempPath()) ("daiki-remote1-qa-" + [guid]::NewGuid().ToString("N"))
+./install-offline-qa.ps1 -PackageRoot . -SandboxRoot $folder
+./uninstall-offline-qa.ps1 -SandboxRoot $folder
+```
+
+To check without writing any files, pass `-CheckOnly` to either command. The removal script refuses paths outside the temporary QA directory and refuses deletion when it finds unexpected files. GitHub Actions tests the complete copy, binary smoke checks, Chrome-registration dry run, deletion and service/registry non-mutation. **This is not a one-click production installer or a Windows 11 Smart App Control approval.**
 
 ## Authorization and safety
 
