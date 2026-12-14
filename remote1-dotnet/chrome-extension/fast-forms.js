@@ -183,7 +183,7 @@ function numericAnswer(q,e){const n=String(q||"").normalize("NFD").replace(/[\u0
         if(!missingGroups.has(key)){missingGroups.add(key);missingRequired.push({selector:entry.selector,label:entry.label,type:entry.type});}
       }
     }
-    const buttons=Array.from(scope.querySelectorAll("button,[role=button],input[type=submit]"))
+    const buttons=Array.from(scope.querySelectorAll("button,[role=button],[role=option],input[type=submit]"))
       .filter(isVisible).slice(0,80)
       .map(el=>({selector:uniqueSelector(el),text:clean(el.innerText||el.value||el.getAttribute("aria-label"),120)}))
       .filter(x=>x.selector && x.text);

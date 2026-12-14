@@ -505,8 +505,11 @@ async function inject(tabId, func, args = []) {
   if (!result.length) throw Error("No se obtuvo respuesta del DOM");
   return result[0].result;
 }
-async function fastFormOperation(tabId, action, payload, guard=null) {
-  const invoke = () => inject(tabId, request => {
+async function fastFormOperation(tabId, action, payload, guard=null, frame=null) {
+  const execute=(func,args)=>frame
+    ?guardedFormFrameScript(tabId,frame,{func,args}).then(r=>r[0].result)
+    :inject(tabId,func,args);
+  const invoke = () => execute(request => {
     const engine = globalThis.__daikiFastFormsV11;
     if (!engine) return { needLoad: true };
     if (request.action === "scan") return engine.stableScan();
@@ -524,12 +527,107 @@ async function fastFormOperation(tabId, action, payload, guard=null) {
   }, [{ action, fields: payload, guard }]);
   let result = await invoke();
   if (result && result.needLoad) {
-    await guardedScript({ target: { tabId }, files: ["fast-forms.js"] });
+    if(frame)await guardedFormFrameScript(tabId,frame,{files:["fast-forms.js"]});
+    else await guardedScript({target: { tabId }, files: ["fast-forms.js"] });
     result = await invoke();
   }
   if(!result||typeof result!=="object")throw Error("form_dom_result_missing");
   if(action==="scan"&&result.stable!==true)throw Error("form_render_not_stable_rescan");
   return result;
+}
+
+// A frame CSS token is issued only by a previous scan in the same authorized tab.
+// Binding a frameId AND Chrome documentId prevents writing to a navigated iframe.
+const FRAME_CSS=/^frame:([1-9]\d*):([A-Za-z0-9-]{8,100}):([\s\S]+)$/;
+const frameFormReceipts=new Map();
+function frameCss(frame,css){
+  return "frame:"+frame.frameId+":"+frame.documentId+":"+css;
+}
+function resolveScannedFrameSelector(tabId,selector,kind="field"){
+  if(typeof selector!=="string"||selector.length>500)throw Error("invalid_form_selector");
+  if(!selector.startsWith("frame:"))return {selector,frame:null};
+  const match=FRAME_CSS.exec(selector);
+  if(!match)throw Error("iframe_selector_invalid_rescan_required");
+  const frameId=Number(match[1]),documentId=match[2],css=match[3];
+  const receipt=frameFormReceipts.get(tabId)?.get(frameId+":"+documentId);
+  if(!receipt||Date.now()-receipt.at>2*60_000)throw Error("iframe_scan_expired_rescan_required");
+  const allowed=kind==="click"?(receipt.buttons.has(css)||receipt.fields.has(css)):
+    kind==="button"?receipt.buttons.has(css):receipt.fields.has(css);
+  if(!allowed)throw Error("iframe_selector_not_in_latest_scan");
+  return {selector:css,frame:{frameId,documentId,url:receipt.url}};
+}
+async function scanAllFormFrames(tabId) {
+  const top=await fastFormOperation(tabId,"scan");
+  const all={...top,fields:[...top.fields],buttons:[...(top.buttons||[])],
+    missingRequired:[...(top.missingRequired||[])],frames:[],iframeAccess:"granted_hosts_only"};
+  const receipts=new Map();
+  frameFormReceipts.set(tabId,receipts); // A new scan invalidates previous cross-frame tokens.
+  let frames;
+  try{frames=await grantedFormFrames(tabId);}
+  catch(e){
+    all.frameError=shortError(e);all.framesScanned=0;
+    return all; // Keep ordinary top-level forms working if iframe access is unavailable.
+  }
+  for(const frame of frames.filter(f=>f.frameId>0).slice(0,12)){
+    try{
+      const scan=await fastFormOperation(tabId,"scan",null,null,frame);
+      const fields=new Set(),buttons=new Set();
+      const asToken=entry=>{
+        const css=String(entry.selector||"");
+        if(!css||frameCss(frame,css).length>500)return null;
+        return frameCss(frame,css);
+      };
+      for(const field of scan.fields||[]){
+        const token=asToken(field);if(!token)continue;
+        fields.add(field.selector);
+        all.fields.push({...field,selector:token,frameId:frame.frameId,frameUrl:frame.url});
+      }
+      for(const btn of scan.buttons||[]){
+        const token=asToken(btn);if(!token)continue;
+        buttons.add(btn.selector);
+        all.buttons.push({...btn,selector:token,frameId:frame.frameId,frameUrl:frame.url});
+      }
+      for(const required of scan.missingRequired||[]){
+        const token=asToken(required);if(token)
+          all.missingRequired.push({...required,selector:token,frameId:frame.frameId,frameUrl:frame.url});
+      }
+      receipts.set(frame.frameId+":"+frame.documentId,{...frame,fields,buttons,at:Date.now()});
+      all.frames.push({frameId:frame.frameId,url:frame.url,fieldCount:fields.size,buttonCount:buttons.size,stable:true});
+    }catch(e){all.frames.push({frameId:frame.frameId,url:frame.url,stable:false,error:shortError(e)});}
+  }
+  await stableAccessTab(tabId,top.url);
+  all.framesScanned=all.frames.filter(f=>f.stable).length;
+  all.inspected=top.inspected+all.frames.reduce((n,f)=>n+(f.fieldCount||0),0);
+  all.truncated=top.truncated||all.fields.length>200;
+  return all;
+}
+async function fillScannedFormFrames(tabId,fields) {
+  const groups=new Map();
+  // Resolve every target before making any mutation; a changed document fails closed.
+  for(let i=0;i<fields.length;i++){
+    const item=fields[i]||{};
+    const target=resolveScannedFrameSelector(tabId,item.selector,"field");
+    const key=target.frame?target.frame.frameId+":"+target.frame.documentId:"top";
+    if(!groups.has(key))groups.set(key,{frame:target.frame,items:[]});
+    groups.get(key).items.push({index:i,original:item,field:{...item,selector:target.selector}});
+  }
+  const results=Array(fields.length);
+  const validation=[];
+  for(const group of groups.values()){
+    ensureControlAuthorized();
+    const response=await fastFormOperation(tabId,"fill",group.items.map(x=>x.field),null,group.frame);
+    for(let i=0;i<group.items.length;i++){
+      const item=group.items[i];
+      results[item.index]={...response.results?.[i],selector:item.original.selector,
+        ...(group.frame?{frameId:group.frame.frameId,frameUrl:group.frame.url}:{})};
+    }
+    if(response.validation?.missingRequired?.length)
+      validation.push(...response.validation.missingRequired.map(x=>({
+        ...x,selector:group.frame?frameCss(group.frame,x.selector):x.selector
+      })));
+  }
+  return {filled:results.filter(x=>x?.ok).length,failed:results.filter(x=>!x?.ok).length,
+    results,validation:{missingRequired:validation},submitted:false,framesTouched:groups.size};
 }
 function ensureControlAuthorized() {
   if(!sessionAuthorized || !nativePort) throw Error("Control Chrome revocado");
@@ -807,7 +905,7 @@ async function runCommand(message) {
     alias: profileAlias, extensionId: chrome.runtime.id,
     controlledTabId: currentControlTabId, groupedTabCount: controlledTabs.size,
     authorized: sessionAuthorized, timeRemainingMs: null,
-    uiVersion: "0.6.31", cvUndatedRecovery:true, careerStableRecovery:true, latestPlatformCv:true, numericAnswerClassification:true, nativeDialogController:false, universalFileCandidate:true, computrabajoQuestionnaire:true, finalCvRecognition:true, semanticLateRecovery:true, modalShellDetection:true, adaptiveConcurrency:true, taskTabRecovery:true, commandJournal:true, semanticVerifiedFill:true, hostAccessDiagnostics:true, tabReplacementRecovery:true, lastAccessIssue, formEngineVersion:11, openTabLimit:null, careerCapabilities:["scoped_application_scan","hidden_radio_groups","guarded_fill","job_commit_receipts"], qaCommitEnabled:globalThis.DAIKI_GOOGLE_QA_ENABLED===true, qaCommitScope:"single_confirmed_google_forms_test_copy", csvCapabilities:["csv_import","csv_queue","local_test_receipts"], formCapabilities:["form_flow","semantic_section_identity","resume_current","stable_form_url","visible_label_controls","group_required","stable_render","verified_set_control","batch_option_labels"], visualCapabilities:["image_list","image_read","screenshot"], controlled: !!nativePort && sessionAuthorized,
+    uiVersion: "0.6.32", iframeForms:true, iframeAccessPolicy:"Chrome-granted origins + document-bound selector tokens", cvUndatedRecovery:true, careerStableRecovery:true, latestPlatformCv:true, numericAnswerClassification:true, nativeDialogController:false, universalFileCandidate:true, computrabajoQuestionnaire:true, finalCvRecognition:true, semanticLateRecovery:true, modalShellDetection:true, adaptiveConcurrency:true, taskTabRecovery:true, commandJournal:true, semanticVerifiedFill:true, hostAccessDiagnostics:true, tabReplacementRecovery:true, lastAccessIssue, formEngineVersion:11, openTabLimit:null, careerCapabilities:["scoped_application_scan","hidden_radio_groups","guarded_fill","job_commit_receipts"], qaCommitEnabled:globalThis.DAIKI_GOOGLE_QA_ENABLED===true, qaCommitScope:"single_confirmed_google_forms_test_copy", csvCapabilities:["csv_import","csv_queue","local_test_receipts"], formCapabilities:["form_flow","semantic_section_identity","resume_current","stable_form_url","visible_label_controls","group_required","stable_render","verified_set_control","batch_option_labels"], visualCapabilities:["image_list","image_read","screenshot"], controlled: !!nativePort && sessionAuthorized,
     active: activeNow(),
     nativeRecovery:{queueDepth:commandQueue.length,activeLanes:runningJobs.size,maxParallel:MAX_PARALLEL,adaptiveParallel,reconnectAttempts,lastConnectedAt,
       lastDisconnectedAt,lastDisconnectReason,guard:"storage.local + command journal",
@@ -908,17 +1006,17 @@ async function runCommand(message) {
   // Fast, targeted question/answer inspection: no 30k-character full-page scrape.
   if (op === "form_scan" || op === "read_fast") {
     beginReadVisual(tab.id,message.rid);
-    return fastFormOperation(tab.id, "scan");
+    return op==="form_scan" ? scanAllFormFrames(tab.id) : fastFormOperation(tab.id, "scan");
   }
   // One native IPC round-trip for up to 35 verified answers. Never submits.
   if (op === "fill_batch") {
     if (!Array.isArray(message.fields) || message.fields.length > 35)
       throw Error("fill_batch requires 1-35 fields");
     const first = message.fields.find(x => x && typeof x.selector === "string");
-    await overlayActivity(tab.id, "type", first?.selector || null, message.rid);
+    await overlayActivity(tab.id, "type", first?.selector?.startsWith("frame:") ? null : first?.selector || null, message.rid);
     ensureControlAuthorized();
     assertNotTimedOut(message);
-    return fastFormOperation(tab.id, "fill", message.fields);
+    return fillScannedFormFrames(tab.id, message.fields);
   }
   if (op === "ui_status") return inject(tab.id, () => {
     const node = document.getElementById("__daiki_remote_visual_indicator_v2__");
@@ -976,17 +1074,20 @@ async function runCommand(message) {
   if (op === "click") {
     const css = String(message.selector || "");
     if (!css || css.length > 500) throw Error("Selector requerido");
-    await overlayActivity(tab.id, "click", css, message.rid);
+    const target=resolveScannedFrameSelector(tab.id,css,"click");
+    await overlayActivity(tab.id, "click", target.frame?null:css, message.rid);
     ensureControlAuthorized();
     assertNotTimedOut(message);
-    return inject(tab.id, css => {
+    const executor=target.frame?func=>guardedFormFrameScript(tab.id,target.frame,{func,args:[target.selector]}).then(r=>r[0].result):
+      func=>inject(tab.id,func,[target.selector]);
+    return executor(css => {
       const el = document.querySelector(css);
       if (!el) throw Error("Elemento no encontrado");
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height) throw Error("Elemento no visible");
       el.click();
       return { clicked: true, selector: css, trustedGesture: false };
-    }, [css]);
+    });
   }
   if (op === "upload") {
     const css = String(message.selector || "");
@@ -1017,10 +1118,13 @@ async function runCommand(message) {
     const css = String(message.selector || "");
     const value = String(message.value ?? "");
     if (!css || css.length > 500 || value.length > 5000) throw Error("Selector o longitud inválida");
-    await overlayActivity(tab.id, "type", css, message.rid);
+    const target=resolveScannedFrameSelector(tab.id,css,"field");
+    await overlayActivity(tab.id, "type", target.frame?null:css, message.rid);
     ensureControlAuthorized();
     assertNotTimedOut(message);
-    return inject(tab.id, ({ css, value }) => {
+    const executor=target.frame?func=>guardedFormFrameScript(tab.id,target.frame,{func,args:[{css:target.selector,value}]}).then(r=>r[0].result):
+      func=>inject(tab.id,func,[{css:target.selector,value}]);
+    return executor(({ css, value }) => {
       const el = document.querySelector(css);
       if (!el) throw Error("Elemento no encontrado");
       if (["password", "file", "hidden"].includes((el.type || "").toLowerCase()))
@@ -1038,7 +1142,7 @@ async function runCommand(message) {
       el.dispatchEvent(new Event("input", { bubbles: true }));
       el.dispatchEvent(new Event("change", { bubbles: true }));
       return { filled: true, selector: css, length: value.length };
-    }, [{ css, value }]);
+    });
   }
   if (op === "scroll") {
     await overlayActivity(tab.id, "scroll", null, message.rid);
