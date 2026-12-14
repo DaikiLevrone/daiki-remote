@@ -4,6 +4,8 @@
 
 ## Verified now
 
+The complete Remote 1 .NET/Chrome workflow passed after merger to `main`: [run 49325278598](https://github.com/DaikiLevrone/daiki-remote/actions/runs/49325278598).
+
 | Requirement | Evidence | Verdict |
 | --- | --- | --- |
 | Public OSS source and MIT license | [Repository](https://github.com/DaikiLevrone/daiki-remote) and [LICENSE](../LICENSE) | Present; third-party/source-rights audit still required |
