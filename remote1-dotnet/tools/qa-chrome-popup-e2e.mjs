@@ -123,6 +123,12 @@ try{
     <h2>Embedded cross-origin test form</h2><form id="embedded-form">
       <label for="embedded-name">Embedded project name</label>
       <input id="embedded-name" name="embedded-name" required>
+      <div id="embedded-combo" role="combobox" aria-expanded="false" tabindex="0"
+        onclick="document.getElementById('embedded-options').hidden=false;this.setAttribute('aria-expanded','true')">Category</div>
+      <div id="embedded-options" role="listbox" hidden>
+        <div id="embedded-option" role="option" onclick="document.getElementById('embedded-category').value='Developer Tools';document.getElementById('embedded-options').hidden=true">Developer Tools</div>
+      </div>
+      <label for="embedded-category">Selected category</label><input id="embedded-category" name="embedded-category" readonly>
       <button type="button" id="embedded-open" onclick="document.getElementById('embedded-dialog').showModal()">Open embedded dialog</button>
       <button type="submit" id="embedded-submit">Do not submit</button>
     </form>
@@ -262,6 +268,22 @@ try{
   if(embeddedFill.filled!==1||embeddedFill.failed!==0||embeddedFill.submitted!==false)
     throw Error('Chrome failed to fill field in authorized cross-origin iframe');
   console.log('CHROME_CROSS_ORIGIN_IFRAME_FORM_FILL_PASS');
+  const comboScan=runLocal({op:'form_scan',tabId});
+  const combo=comboScan.fields?.find(f=>f.frameId===embeddedField.frameId&&
+    f.selector?.endsWith(':#embedded-combo')&&f.type==='combobox');
+  if(!combo)throw Error('Embedded combobox is absent from frame form_scan');
+  runLocal({op:'click',tabId,selector:combo.selector});
+  const optionsScan=runLocal({op:'form_scan',tabId});
+  const option=optionsScan.buttons?.find(b=>b.frameId===embeddedField.frameId&&
+    b.text==='Developer Tools'&&b.selector.endsWith(':#embedded-option'));
+  if(!option)throw Error('Visible embedded role=option not discovered');
+  runLocal({op:'click',tabId,selector:option.selector});
+  const categoryScan=runLocal({op:'form_scan',tabId});
+  const category=categoryScan.fields?.find(f=>f.name==='embedded-category'&&
+    f.frameId===embeddedField.frameId);
+  if(category?.hasValue!==true)throw Error('Embedded custom select click not reflected');
+  console.log('CHROME_CROSS_ORIGIN_IFRAME_COMBOBOX_PASS');
+
   const afterEmbeddedFill=runLocal({op:'form_scan',tabId});
   const checked=afterEmbeddedFill.fields?.find(f=>f.name==='embedded-name'&&f.frameId===embeddedField.frameId);
   if(checked?.hasValue!==true)throw Error('Embedded form did not retain verified value');
