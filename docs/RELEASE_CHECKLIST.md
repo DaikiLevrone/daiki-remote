@@ -4,7 +4,9 @@ The signing target is **Daiki Remote 1 (MCP)** with Chrome Bridge, not any other
 
 - [x] Publish source-buildable projects for the five Remote 1 Windows binaries including **DaikiChromeBridge.exe**. Exact source equivalence to previously deployed binaries remains unproven; the QA source build is a separate reviewed release.
 - [x] Build and verify all five Remote 1 QA Windows binaries in [GitHub Actions run 48814790565](https://github.com/DaikiLevrone/daiki-remote/actions/runs/48814790565), including native messaging auth and package hash/sandbox QA.
-- [ ] Preserve owner-authorized Chrome tab/background/form/dialog functionality; run isolated Chrome Bridge integration QA.
+- [x] Pass isolated real Chrome extension popup authorization, native messaging, read-only `health_check`/`tabs`, revocation, and cleanup in Chrome for Testing on a disposable GitHub Windows runner ([run 49324479907](https://github.com/DaikiLevrone/daiki-remote/actions/runs/49324479907)).
+- [ ] Validate the complete owner-authorized Chrome tab/background/form/dialog feature set (including write permissions) and production backend integration on an authorized clean test device. A read-only CI test does not establish the entire feature set.
+- [x] Exercise Windows service create/start/stop/delete and machine DPAPI provisioning against a fake endpoint on disposable CI ([run 49324479907](https://github.com/DaikiLevrone/daiki-remote/actions/runs/49324479907)); real enrollment and production upgrades remain untested.
 - [x] Add and test a **temporary offline QA installation and strict uninstall**, including smoke tests on a disposable GitHub-hosted Windows machine. No production service or Chrome registry changes.
 - [ ] Rebuild and test the Remote 1 installer, updater and enrollment without altering existing deployed devices.
 - [x] Publish the complete **unsigned, source-built five-component QA archive** with extension and SHA-256 checksums: [v0.6.40-qa.3](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.3).
