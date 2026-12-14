@@ -13,6 +13,10 @@ The same QA workflow also passed on the merged `main` branch: [run 49325278598](
 - The test proves the source-built QA host and unpacked extension can communicate in an isolated browser, **not** that all write-capable Chrome automations, production pairing, user-screen consent, the private Vercel installer, update pathways, or Windows 11 Smart App Control work.
 - All artifacts remain **unsigned**. These tests are not SignPath approval.
 
+### Additional local form and modal Chrome integration QA (December 14, 2026)
+
+[Successful GitHub Actions run 49328995971](https://github.com/DaikiLevrone/daiki-remote/actions/runs/49328995971) passed real Chrome for Testing E2E using a temporary HTTP fixture served solely on localhost. The source-built native host and extension passed `CHROME_LOCAL_FORM_SCAN_PASS`, `CHROME_LOCAL_FORM_FILL_VERIFIED_WITHOUT_SUBMIT_PASS`, `CHROME_LOCAL_DIALOG_SCOPED_SCAN_PASS` and `CHROME_LOCAL_DIALOG_FILL_AND_CLOSE_PASS`. All fields were fictional QA values; the form submission count remained zero. The tests were merged as [PR #6](https://github.com/DaikiLevrone/daiki-remote/pull/6). This **does not** validate real third-party forms, production enrollment, screen consent, full auto-update or a signed installer.
+
 ## New publicly built unsigned QA distribution
 
 - Public release: https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.3
