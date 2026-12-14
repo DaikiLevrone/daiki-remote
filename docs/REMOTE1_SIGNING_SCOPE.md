@@ -1,6 +1,6 @@
 # SignPath Foundation — Daiki Remote 1 (MCP) only
 
-**Current status, December 11, 2026:** public source and an unsigned five-component Windows QA release are available. There is **no SignPath Foundation approval, certificate, trusted installer or signed binary**.
+**Current status, December 14, 2026:** public source and an unsigned five-component Windows QA release are available. There is **no SignPath Foundation approval, certificate, trusted installer or signed binary**.
 
 ## Requested product scope
 
@@ -24,10 +24,12 @@ The current source-built QA has also passed a fresh offline installation, comman
 
 The source scanner reported zero high-risk credential matches. Build-time endpoint defaults are fail-closed. The Chrome host verifies the local restricted token, strips it before passing commands to the browser, and relies on Chrome native-messaging allowed origins and separate extension authorization.
 
+An additional [real Chrome extension/native-messaging E2E run 49324479907](https://github.com/DaikiLevrone/daiki-remote/actions/runs/49324479907) passed on December 14, 2026 in a disposable GitHub Windows Chrome for Testing profile. It verified initial no-consent state, explicit local authorization, host connectivity, native CLI health check and read-only tab listing, revocation and sandbox cleanup. A disposable Windows service lifecycle against a fake endpoint also passed. These tests do not establish production enrollment, complete form/dialog automation, external-service privacy compliance or Smart App Control.
+
 ## Required before a *production signed release*
 
 - Independently validate source rights, NuGet dependencies, privacy/retention and security policies.
-- Complete fresh-install, authenticated owner enrollment, live Chrome UI operations, screen-consent revocation, update and uninstall on disposable authorized Windows test computers.
+- Complete **production-like** fresh installer installation, authenticated owner enrollment against a reviewed endpoint, full Chrome tab/form/dialog authorization workflows (read-only isolated E2E is already proven), screen-consent revocation, updates and uninstall on disposable authorized Windows test computers.
 - Verify maintainer MFA and protected GitHub source/release workflow.
 - Obtain SignPath Foundation eligibility and project acceptance; configure SignPath policy for all approved release artifacts and approve each signing request manually.
 - Validate final signed EXEs, scripts/packages and Windows 11 Smart App Control behavior without changing Windows security settings.
