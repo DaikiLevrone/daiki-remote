@@ -2,6 +2,15 @@
 
 **December 11, 2026 — no production installations or services changed by these tests.**
 
+## December 14, 2026: disposable real-Chrome E2E QA (passed)
+
+- [Successful GitHub-hosted Windows CI run 49324479907](https://github.com/DaikiLevrone/daiki-remote/actions/runs/49324479907); Chrome and CI improvements were merged to `main` by [PR #4](https://github.com/DaikiLevrone/daiki-remote/pull/4).
+- Uses **Chrome for Testing** and a fresh temporary profile; the ordinary user-installed branded Chrome is not touched. Temporary HKCU native-host registration uses a QA-only token and is removed after testing.
+- Logs confirm `CHROME_UNPACKED_POPUP_INITIALIZED_PASS`, `CHROME_FRESH_PROFILE_REQUIRES_OWNER_AUTH_PASS`, `CHROME_OWNER_PROFILE_EXPLICITLY_AUTHORIZED_PASS`, `CHROME_NATIVE_MESSAGE_CONNECTED_PASS`, `CHROME_REAL_NATIVE_CLI_ROUNDTRIP_PASS`, `CHROME_REAL_READONLY_TAB_QUERY_PASS`, `CHROME_OWNER_REVOKES_PROFILE_ACCESS_PASS`, and `QA_CHROME_PROFILE_AND_REGISTRY_CLEANUP_PASS`.
+- Windows service lifecycle with DPAPI, create/start/stop/delete passed on disposable CI against a deliberately fake endpoint; **live backend enrollment was not attempted**.
+- The test proves the source-built QA host and unpacked extension can communicate in an isolated browser, **not** that all write-capable Chrome automations, production pairing, user-screen consent, the private Vercel installer, update pathways, or Windows 11 Smart App Control work.
+- All artifacts remain **unsigned**. These tests are not SignPath approval.
+
 ## New publicly built unsigned QA distribution
 
 - Public release: https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.3
@@ -27,6 +36,6 @@ The existing Remote 1 bootstrap `https://daiki-remote-mcp-installer.vercel.app/i
 
 ## Still not tested on a clean Windows owner device
 
-A real fresh installation, secure device enrollment, live Chrome extension UI/tab and form operations using the rebuilt host, service update, uninstall, consent revocation and Windows 11 Smart App Control trust are pending. No security bypasses or production upgrades have been performed.
+A production-like fresh installer installation, real backend device enrollment, Chrome write-capable form operations, screen consent revocation, service update/uninstall of an enrolled device and Windows 11 Smart App Control trust remain pending. Isolated Chrome UI authorization, read-only tab operation, revocation and service lifecycle with a fake endpoint **passed on December 14**. No security bypasses or production upgrades have been performed.
 
 Future release process: approve complete public source, validate a production installer on authorized isolated devices, obtain SignPath Foundation acceptance, build and sign from trusted GitHub Actions, verify all signatures and hashes, and only then distribute identical signed bytes from GitHub/Vercel.
