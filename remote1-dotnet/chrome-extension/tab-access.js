@@ -98,6 +98,65 @@ async function guardedScript(details){
   return out;
  }catch(e){throw classifyInjection(e,t,permission);}
 }
+// Cross-origin iframe access is limited to frames Chrome has actually granted.
+// Never disable site isolation or read the top document's inaccessible frame DOM.
+async function grantedFormFrames(tabId){
+  const t=await stableAccessTab(tabId);
+  const top=await effectiveHost(t);
+  if(!top.granted)throw accessError("host_permission_not_granted",tabId,top.origin);
+  let results;
+  try{
+    results=await chrome.scripting.executeScript({
+      target:{tabId:t.id,allFrames:true},
+      func:()=>({href:location.href,ready:document.readyState})
+    });
+  }catch(e){throw classifyInjection(e,t,top);}
+  const now=await chrome.tabs.get(t.id);
+  if(now.url!==t.url||now.status==="loading"||(now.pendingUrl&&now.pendingUrl!==now.url))
+    throw accessError("tab_navigation_changed_rescan_required",tabId);
+  const allowed=[];
+  for(const part of results||[]){
+    const href=part?.result?.href,origin=hostOrigin(href);
+    if(!origin||part.result.ready==="loading"||!Number.isInteger(part.frameId)||
+       typeof part.documentId!=="string"||part.documentId.length<8)continue;
+    const u=new URL(href);
+    const permission=await chrome.permissions.contains({origins:[u.protocol+"//"+u.hostname+"/*"]});
+    if(permission)allowed.push({frameId:part.frameId,documentId:part.documentId,url:href,origin});
+  }
+  if(!allowed.some(v=>v.frameId===0&&v.url===t.url))
+    throw accessError("top_document_changed_during_frame_scan",tabId);
+  return allowed.slice(0,16);
+}
+async function guardedFormFrameScript(tabId,frame,details){
+  if(!frame||!Number.isInteger(frame.frameId)||frame.frameId<=0||
+     typeof frame.documentId!=="string"||!hostOrigin(frame.url))
+    throw accessError("invalid_frame_reference",tabId);
+  const t=await stableAccessTab(tabId);
+  const top=await effectiveHost(t);
+  if(!top.granted)throw accessError("host_permission_not_granted",tabId,top.origin);
+  const u=new URL(frame.url);
+  if(!await chrome.permissions.contains({origins:[u.protocol+"//"+u.hostname+"/*"]}))
+    throw accessError("frame_host_permission_not_granted",tabId,u.origin);
+  const target={tabId:t.id,documentIds:[frame.documentId]};
+  try{
+    const probe=await chrome.scripting.executeScript({
+      target,func:()=>({href:location.href,ready:document.readyState})
+    });
+    if(probe?.length!==1||probe[0].frameId!==frame.frameId||
+       probe[0].documentId!==frame.documentId||probe[0].result?.href!==frame.url||
+       probe[0].result?.ready==="loading")
+      throw accessError("iframe_document_changed_rescan_required",tabId);
+    const now=await chrome.tabs.get(t.id);
+    if(now.url!==t.url||now.status==="loading"||(now.pendingUrl&&now.pendingUrl!==now.url))
+      throw accessError("tab_navigation_changed_rescan_required",tabId);
+    const results=await chrome.scripting.executeScript({...details,target});
+    if(results?.length!==1||results[0].frameId!==frame.frameId||
+       results[0].documentId!==frame.documentId)
+      throw accessError("iframe_document_changed_rescan_required",tabId);
+    return results;
+  }catch(e){throw classifyInjection(e,t,{granted:true});}
+}
+
 async function diagnoseTabAccess(id){
  await tabMappingLoaded;const resolved=resolveTabIdSync(id);
  const base={requestedTabId:id,resolvedTabId:resolved,replaced:resolved!==id,declaredOrigins:chrome.runtime.getManifest().host_permissions||[]};
