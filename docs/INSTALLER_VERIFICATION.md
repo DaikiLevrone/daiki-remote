@@ -4,6 +4,8 @@
 
 ## December 14, 2026: disposable real-Chrome E2E QA (passed)
 
+The same QA workflow also passed on the merged `main` branch: [run 49325278598](https://github.com/DaikiLevrone/daiki-remote/actions/runs/49325278598).
+
 - [Successful GitHub-hosted Windows CI run 49324479907](https://github.com/DaikiLevrone/daiki-remote/actions/runs/49324479907); Chrome and CI improvements were merged to `main` by [PR #4](https://github.com/DaikiLevrone/daiki-remote/pull/4).
 - Uses **Chrome for Testing** and a fresh temporary profile; the ordinary user-installed branded Chrome is not touched. Temporary HKCU native-host registration uses a QA-only token and is removed after testing.
 - Logs confirm `CHROME_UNPACKED_POPUP_INITIALIZED_PASS`, `CHROME_FRESH_PROFILE_REQUIRES_OWNER_AUTH_PASS`, `CHROME_OWNER_PROFILE_EXPLICITLY_AUTHORIZED_PASS`, `CHROME_NATIVE_MESSAGE_CONNECTED_PASS`, `CHROME_REAL_NATIVE_CLI_ROUNDTRIP_PASS`, `CHROME_REAL_READONLY_TAB_QUERY_PASS`, `CHROME_OWNER_REVOKES_PROFILE_ACCESS_PASS`, and `QA_CHROME_PROFILE_AND_REGISTRY_CLEANUP_PASS`.
