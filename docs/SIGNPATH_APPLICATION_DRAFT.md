@@ -22,6 +22,8 @@ An unsigned Windows QA pre-release is publicly downloadable and linked to GitHub
 
 We request eligibility guidance and code-signing coverage **only for the complete authorized Remote 1 product**, including its approved Windows executable components and any supported installer/updater scripts. We intend to sign verifiable artifacts built from public source through approved GitHub Actions, with manual approval for every signing request, final Authenticode verification and without disabling operating system security controls.
 
+The December 14, 2026 local integration QA also passed a real Chrome for Testing extension/native host roundtrip for form scanning, verified field entry, and modal operations using a disposable localhost fixture without sending any form ([run 49328995971](https://github.com/DaikiLevrone/daiki-remote/actions/runs/49328995971)). This does not establish operation on production sites or a signed production installer.
+
 ## Reputation — paste into application
 
 Daiki Remote is a recently public independent open-source project maintained under the DaikiLevrone GitHub account. The repository contains publicly inspectable source, an MIT license, release documentation, security/privacy policies and a successful GitHub-hosted Windows build workflow. The v0.6.40-qa.3 unsigned release offers five Windows binaries with SHA-256 provenance and complete Chrome extension sources. We do not claim an established external user base, independent security certification, press coverage, adoption metrics, code-signing status or endorsements.
