@@ -551,8 +551,9 @@ function resolveScannedFrameSelector(tabId,selector,kind="field"){
   const frameId=Number(match[1]),documentId=match[2],css=match[3];
   const receipt=frameFormReceipts.get(tabId)?.get(frameId+":"+documentId);
   if(!receipt||Date.now()-receipt.at>2*60_000)throw Error("iframe_scan_expired_rescan_required");
-  const allow=kind==="button"?receipt.buttons:receipt.fields;
-  if(!allow.has(css))throw Error("iframe_selector_not_in_latest_scan");
+  const allowed=kind==="click"?(receipt.buttons.has(css)||receipt.fields.has(css)):
+    kind==="button"?receipt.buttons.has(css):receipt.fields.has(css);
+  if(!allowed)throw Error("iframe_selector_not_in_latest_scan");
   return {selector:css,frame:{frameId,documentId,url:receipt.url}};
 }
 async function scanAllFormFrames(tabId) {
@@ -1073,7 +1074,7 @@ async function runCommand(message) {
   if (op === "click") {
     const css = String(message.selector || "");
     if (!css || css.length > 500) throw Error("Selector requerido");
-    const target=resolveScannedFrameSelector(tab.id,css,"button");
+    const target=resolveScannedFrameSelector(tab.id,css,"click");
     await overlayActivity(tab.id, "click", target.frame?null:css, message.rid);
     ensureControlAuthorized();
     assertNotTimedOut(message);
