@@ -192,8 +192,8 @@ try{
     expression:'JSON.stringify({name:document.querySelector("#qa-name").value,topic:document.querySelector("#qa-topic").value,note:document.querySelector("#qa-note").value,submits:globalThis.__qaSubmissions})',
     returnByValue:true
   },fixtureSession);
-  const state=JSON.parse(localState?.result?.value||'{}');
-  if(state.name!=='Daiki QA'||state.topic!=='safe'||state.note!=='Authorized local fixture'||state.submits!==0)
+  const formState=JSON.parse(localState?.result?.value||'{}');
+  if(formState.name!=='Daiki QA'||formState.topic!=='safe'||formState.note!=='Authorized local fixture'||formState.submits!==0)
     throw Error('Local fixture DOM mismatch or form submitted without consent');
   console.log('CHROME_LOCAL_FORM_FILL_VERIFIED_WITHOUT_SUBMIT_PASS');
   runLocal({op:'click',tabId,selector:'#qa-open-dialog'});
