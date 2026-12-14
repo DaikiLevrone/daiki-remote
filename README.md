@@ -31,6 +31,7 @@ The SignPath Foundation application and future signed distribution are scoped **
 - [Responsible use](docs/RESPONSIBLE_USE.md)
 - [Code signing policy](CODE_SIGNING_POLICY.md)
 - [SignPath application draft](docs/SIGNPATH_APPLICATION_DRAFT.md)
+- [SignPath readiness audit (December 14, 2026)](docs/SIGNPATH_READINESS_AUDIT_2026-12-14.md)
 - [Release checklist](docs/RELEASE_CHECKLIST.md)
 - [Chrome Bridge security and QA](docs/CHROME_BRIDGE_SECURITY.md)
 - [Current source-built Remote 1 QA release](https://github.com/DaikiLevrone/daiki-remote/releases/tag/v0.6.40-qa.3)
