@@ -140,6 +140,18 @@ try{
   const fixtureTarget=await cmd('Target.createTarget',{url:fixtureUrl});
   const {sessionId:fixtureSession}=await cmd('Target.attachToTarget',{targetId:fixtureTarget.targetId,flatten:true});
   await cmd('Runtime.enable',{},fixtureSession);
+  let pageReady=false;
+  for(let i=0;i<35;i++){
+    try {
+      const ready=await cmd('Runtime.evaluate',{
+        expression:'document.readyState === "complete" && !!document.querySelector("#qa-name") && globalThis.__qaSubmissions === 0',
+        returnByValue:true
+      },fixtureSession);
+      if(ready?.result?.value===true){pageReady=true;break;}
+    }catch{}
+    await pause(130);
+  }
+  if(!pageReady)throw Error('Disposable local form did not load before native CLI test');
   let fixtureTab=null;
   const runLocal=(message)=>{
     const proc=spawnSync(nativeExe,['cli',alias,JSON.stringify(message)],{
