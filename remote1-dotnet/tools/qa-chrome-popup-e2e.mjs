@@ -127,7 +127,7 @@ try{
       <button type="submit" id="embedded-submit">Do not submit</button>
     </form>
     <dialog id="embedded-dialog"><h3>Embedded consent modal test</h3>
-      <label for="embedded-note">Embedded QA note</label><input id="embedded-note">
+      <label for="embedded-note">Embedded QA note</label><input id="embedded-note" name="embedded-note">
       <button type="button" id="embedded-close" onclick="this.closest('dialog').close()">Close embedded dialog</button>
     </dialog>
     <script>window.embeddedSubmits=0;document.getElementById('embedded-form').addEventListener('submit',e=>{e.preventDefault();window.embeddedSubmits++})</script>
