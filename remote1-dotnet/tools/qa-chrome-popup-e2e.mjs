@@ -279,8 +279,7 @@ try{
   console.log('CHROME_CROSS_ORIGIN_IFRAME_MODAL_PASS');
   const noSubmit=runLocal({op:'form_scan',tabId});
   if(noSubmit.submitted!==false)throw Error('Cross-origin fixture was submitted');
-  // Original fixture cleanup follows.
-
+  await cmd('Target.closeTarget',{targetId:fixtureTarget.targetId});
   fixtureServer.closeAllConnections();
   await new Promise(resolve=>fixtureServer.close(resolve));
   fixtureServer=null;
