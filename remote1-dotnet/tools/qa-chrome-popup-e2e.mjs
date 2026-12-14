@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
 
 const [,, userProfile, nativeExe, alias = 'qa_e2e', extensionId = 'gbdnoekimjdmicfhajmbdinffmanmmfn'] = process.argv;
 if (!userProfile || !nativeExe || process.env.GITHUB_ACTIONS !== 'true' ||
@@ -52,6 +53,7 @@ const cmd=(method,params={},sessionId)=>{
     ws.send(JSON.stringify({id:mid,method,params,...(sessionId?{sessionId}:{})}));
   });
 };
+let fixtureServer=null;
 try{
   const targetUrl='chrome-extension://'+extensionId+'/popup.html';
   const {targetId}=await cmd('Target.createTarget',{url:targetUrl});
@@ -112,6 +114,109 @@ try{
   const tabs=JSON.parse(tabResponse.stdout);
   if(tabs.ok!==true)throw Error('Read-only Chrome tab-list returned a failure');
   console.log('CHROME_REAL_READONLY_TAB_QUERY_PASS');
+  // True browser-owned write QA on a self-hosted local fixture only.
+  // There is no external website, real identity, submission or production profile.
+  const html='<!doctype html><html><head><meta charset="utf-8"><title>Daiki local forms QA</title></head>'+
+    '<body><h1>Owner authorized local form QA</h1><form id="qa-form">'+
+    '<label for="qa-name">QA name</label><input id="qa-name" name="qa-name" required>'+
+    '<label for="qa-topic">QA topic</label><select id="qa-topic"><option value="">Choose</option><option value="safe">Safe</option></select>'+
+    '<label for="qa-note">QA note</label><textarea id="qa-note"></textarea>'+
+    '<button type="button" id="qa-open-dialog" onclick="document.querySelector(\'#qa-dialog\').showModal()">Open dialog</button>'+
+    '<button type="submit" id="qa-submit">Do not submit</button></form>'+
+    '<dialog id="qa-dialog"><h2>QA dialog</h2><label for="qa-dialog-input">Dialog answer</label>'+
+    '<input id="qa-dialog-input"><button type="button" id="qa-close-dialog" onclick="this.closest(\'dialog\').close()">Close dialog</button></dialog>'+
+    '<script>globalThis.__qaSubmissions=0;document.getElementById("qa-form").addEventListener("submit",e=>{e.preventDefault();globalThis.__qaSubmissions++})</script>'+
+    '</body></html>';
+  fixtureServer=createServer((req,res)=>{
+    if(req.url!=='/qa'){res.writeHead(404);res.end('missing');return;}
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
+    res.end(html);
+  });
+  await new Promise((resolve,reject)=>{
+    fixtureServer.once('error',reject);
+    fixtureServer.listen(0,'127.0.0.1',resolve);
+  });
+  const fixtureUrl='http://127.0.0.1:'+fixtureServer.address().port+'/qa';
+  const fixtureTarget=await cmd('Target.createTarget',{url:fixtureUrl});
+  const {sessionId:fixtureSession}=await cmd('Target.attachToTarget',{targetId:fixtureTarget.targetId,flatten:true});
+  await cmd('Runtime.enable',{},fixtureSession);
+  let pageReady=false;
+  for(let i=0;i<35;i++){
+    try {
+      const ready=await cmd('Runtime.evaluate',{
+        expression:'document.readyState === "complete" && !!document.querySelector("#qa-name") && globalThis.__qaSubmissions === 0',
+        returnByValue:true
+      },fixtureSession);
+      if(ready?.result?.value===true){pageReady=true;break;}
+    }catch{}
+    await pause(130);
+  }
+  if(!pageReady)throw Error('Disposable local form did not load before native CLI test');
+  let fixtureTab=null;
+  const runLocal=(message)=>{
+    const proc=spawnSync(nativeExe,['cli',alias,JSON.stringify(message)],{
+      timeout:12000,encoding:'utf8',windowsHide:true,env:process.env
+    });
+    if(proc.status!==0)throw Error('Local QA command process failed '+JSON.stringify({op:message.op,stderr:proc.stderr?.slice(0,300)}));
+    let parsed;try{parsed=JSON.parse(proc.stdout)}catch{throw Error('Invalid native JSON from '+message.op);}
+    if(parsed.ok!==true)throw Error('Local QA browser op failed '+message.op+': '+JSON.stringify(parsed).slice(0,400));
+    return parsed.data;
+  };
+  for(let i=0;i<30;i++){
+    const tabs=runLocal({op:'tabs'});
+    fixtureTab=Array.isArray(tabs)?tabs.find(t=>t.url===fixtureUrl):null;
+    if(fixtureTab?.id)break;
+    await pause(180);
+  }
+  if(!fixtureTab?.id)throw Error('Local QA fixture tab not found via actual Chrome native bridge');
+  const tabId=fixtureTab.id;
+  let scan;
+  for(let i=0;i<15;i++){
+    try{
+      scan=runLocal({op:'form_scan',tabId});
+      if(scan?.stable===true&&scan.fields?.some(f=>f.selector==='#qa-name'))break;
+    }catch{}
+    await pause(180);
+  }
+  if(!scan?.stable||!scan.fields?.some(f=>f.selector==='#qa-name'))
+    throw Error('Local form_scan did not recognize the real Chrome form');
+  console.log('CHROME_LOCAL_FORM_SCAN_PASS');
+  const filled=runLocal({op:'fill_batch',tabId,fields:[
+    {selector:'#qa-name',value:'Daiki QA'},
+    {selector:'#qa-topic',value:'safe'},
+    {selector:'#qa-note',value:'Authorized local fixture'}
+  ]});
+  if(filled?.filled!==3||filled?.failed!==0)
+    throw Error('Local form fill_batch did not verify three fields');
+  const localState=await cmd('Runtime.evaluate',{
+    expression:'JSON.stringify({name:document.querySelector("#qa-name").value,topic:document.querySelector("#qa-topic").value,note:document.querySelector("#qa-note").value,submits:globalThis.__qaSubmissions})',
+    returnByValue:true
+  },fixtureSession);
+  const formState=JSON.parse(localState?.result?.value||'{}');
+  if(formState.name!=='Daiki QA'||formState.topic!=='safe'||formState.note!=='Authorized local fixture'||formState.submits!==0)
+    throw Error('Local fixture DOM mismatch or form submitted without consent');
+  console.log('CHROME_LOCAL_FORM_FILL_VERIFIED_WITHOUT_SUBMIT_PASS');
+  runLocal({op:'click',tabId,selector:'#qa-open-dialog'});
+  const dialogScan=runLocal({op:'form_scan',tabId});
+  if(dialogScan?.scope!=='dialog'||!dialogScan?.fields?.some(f=>f.selector==='#qa-dialog-input'))
+    throw Error('Open local dialog not detected or not scoped');
+  console.log('CHROME_LOCAL_DIALOG_SCOPED_SCAN_PASS');
+  const dialogFill=runLocal({op:'fill_batch',tabId,fields:[{selector:'#qa-dialog-input',value:'Modal QA approved'}]});
+  if(dialogFill?.filled!==1||dialogFill?.failed!==0)throw Error('Local modal fill not confirmed');
+  const dialogState=await cmd('Runtime.evaluate',{
+    expression:'JSON.stringify({value:document.querySelector("#qa-dialog-input").value,opened:document.querySelector("#qa-dialog").open,submits:globalThis.__qaSubmissions})',
+    returnByValue:true
+  },fixtureSession);
+  const modal=JSON.parse(dialogState?.result?.value||'{}');
+  if(modal.value!=='Modal QA approved'||modal.opened!==true||modal.submits!==0)
+    throw Error('Local modal value not persisted or unauthorized submit occurred');
+  runLocal({op:'click',tabId,selector:'#qa-close-dialog'});
+  console.log('CHROME_LOCAL_DIALOG_FILL_AND_CLOSE_PASS');
+  await cmd('Target.closeTarget',{targetId:fixtureTarget.targetId});
+  fixtureServer.closeAllConnections();
+  await new Promise(resolve=>fixtureServer.close(resolve));
+  fixtureServer=null;
+
   const revoke=await evaluate(call({action:'disable'}));
   if(revoke.error||revoke.response?.ok!==true)
     throw Error('Could not revoke Chrome access using popup control');
@@ -120,5 +225,6 @@ try{
     throw Error('Chrome extension did not revoke profile access');
   console.log('CHROME_OWNER_REVOKES_PROFILE_ACCESS_PASS');
 }finally{
+  if(fixtureServer){try{fixtureServer.closeAllConnections();fixtureServer.close()}catch{}}
   try{ws.close()}catch{}
 }

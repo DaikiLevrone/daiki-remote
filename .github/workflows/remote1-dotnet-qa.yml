@@ -56,6 +56,8 @@ jobs:
             node --check $file.FullName
             if ($LASTEXITCODE -ne 0) { throw "Chrome JS syntax failed: $($file.Name)" }
           }
+      - name: Fail fast on browser E2E test script JavaScript syntax
+        run: node --check tools/qa-chrome-popup-e2e.mjs
       - name: Restore .NET projects with evaluated dependency locks
         run: |
           foreach ($project in @('agent/DaikiRemoteAgent.csproj','readtools/DaikiReadTools.csproj','transfer/DaikiFileTransfer.csproj','screenhost/DaikiScreenHost.csproj','chrome-native-host/DaikiChromeBridge.csproj')) {
