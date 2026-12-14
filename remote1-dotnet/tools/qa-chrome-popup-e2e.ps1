@@ -16,12 +16,12 @@ if(-not(Test-Path -LiteralPath $exe -PathType Leaf) -or
    -not(Test-Path -LiteralPath (Join-Path $extension 'manifest.json') -PathType Leaf)){
  throw 'missing_reviewed_chrome_source_build_artifact'
 }
-$chromePaths=@(
- 'C:\Program Files\Google\Chrome\Application\chrome.exe',
- 'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe'
-)
-$browser=$chromePaths|Where-Object{Test-Path -LiteralPath $_ -PathType Leaf}|Select-Object -First 1
-if(-not $browser){throw 'Google Chrome missing from hosted runner'}
+# Branded Chrome 137+ ignores --load-extension; use the isolated Chrome for Testing
+# installed by this QA job rather than the Windows runner's normal Chrome.
+$browser=[string]$env:DAIKI_QA_CHROME_FOR_TESTING
+if([string]::IsNullOrWhiteSpace($browser) -or -not(Test-Path -LiteralPath $browser -PathType Leaf)){
+ throw 'chrome_for_testing_not_installed_on_disposable_runner'
+}
 $node=@(& node --version 2>&1) -join ''
 if($LASTEXITCODE -ne 0){throw 'node_js_missing_from_hosted_runner'}
 if($node -notmatch '^v(2[2-9]|[3-9][0-9])\.'){throw ('Node 22+ required for native WebSocket CDP: '+$node)}
