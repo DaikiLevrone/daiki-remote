@@ -53,7 +53,7 @@ const cmd=(method,params={},sessionId)=>{
     ws.send(JSON.stringify({id:mid,method,params,...(sessionId?{sessionId}:{})}));
   });
 };
-let fixtureServer=null;
+let fixtureServer=null,iframeServer=null;
 try{
   const targetUrl='chrome-extension://'+extensionId+'/popup.html';
   const {targetId}=await cmd('Target.createTarget',{url:targetUrl});
@@ -116,6 +116,32 @@ try{
   console.log('CHROME_REAL_READONLY_TAB_QUERY_PASS');
   // True browser-owned write QA on a self-hosted local fixture only.
   // There is no external website, real identity, submission or production profile.
+  // Two separate localhost ports are distinct web origins. The parent cannot
+  // access the child DOM under the same-origin policy; only Chrome-granted
+  // extension injection may interact with the embedded form.
+  const embeddedHtml = `<!doctype html><html><head><meta charset="utf-8"><title>Embedded local QA form</title></head><body>
+    <h2>Embedded cross-origin test form</h2><form id="embedded-form">
+      <label for="embedded-name">Embedded project name</label>
+      <input id="embedded-name" name="embedded-name" required>
+      <button type="button" id="embedded-open" onclick="document.getElementById('embedded-dialog').showModal()">Open embedded dialog</button>
+      <button type="submit" id="embedded-submit">Do not submit</button>
+    </form>
+    <dialog id="embedded-dialog"><h3>Embedded consent modal test</h3>
+      <label for="embedded-note">Embedded QA note</label><input id="embedded-note">
+      <button type="button" id="embedded-close" onclick="this.closest('dialog').close()">Close embedded dialog</button>
+    </dialog>
+    <script>window.embeddedSubmits=0;document.getElementById('embedded-form').addEventListener('submit',e=>{e.preventDefault();window.embeddedSubmits++})</script>
+    </body></html>`;
+  iframeServer=createServer((req,res)=>{
+    if(req.url!=='/embedded'){res.writeHead(404);res.end('not found');return}
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
+    res.end(embeddedHtml);
+  });
+  await new Promise((resolve,reject)=>{
+    iframeServer.once('error',reject);
+    iframeServer.listen(0,'127.0.0.1',resolve);
+  });
+  const embeddedUrl='http://127.0.0.1:'+iframeServer.address().port+'/embedded';
   const html='<!doctype html><html><head><meta charset="utf-8"><title>Daiki local forms QA</title></head>'+
     '<body><h1>Owner authorized local form QA</h1><form id="qa-form">'+
     '<label for="qa-name">QA name</label><input id="qa-name" name="qa-name" required>'+
@@ -126,6 +152,7 @@ try{
     '<dialog id="qa-dialog"><h2>QA dialog</h2><label for="qa-dialog-input">Dialog answer</label>'+
     '<input id="qa-dialog-input"><button type="button" id="qa-close-dialog" onclick="this.closest(\'dialog\').close()">Close dialog</button></dialog>'+
     '<script>globalThis.__qaSubmissions=0;document.getElementById("qa-form").addEventListener("submit",e=>{e.preventDefault();globalThis.__qaSubmissions++})</script>'+
+    '<iframe id="qa-embedded-frame" src="'+embeddedUrl+'" title="Embedded cross-origin form"></iframe>'+
     '</body></html>';
   fixtureServer=createServer((req,res)=>{
     if(req.url!=='/qa'){res.writeHead(404);res.end('missing');return;}
@@ -212,10 +239,54 @@ try{
     throw Error('Local modal value not persisted or unauthorized submit occurred');
   runLocal({op:'click',tabId,selector:'#qa-close-dialog'});
   console.log('CHROME_LOCAL_DIALOG_FILL_AND_CLOSE_PASS');
-  await cmd('Target.closeTarget',{targetId:fixtureTarget.targetId});
+  const parentIsolation=await cmd('Runtime.evaluate',{
+    expression:"(()=>{try{document.querySelector('#qa-embedded-frame').contentWindow.document.querySelector('#embedded-name');return false}catch(e){return e.name==='SecurityError'}})()",
+    returnByValue:true
+  },fixtureSession);
+  if(parentIsolation?.result?.value!==true)throw Error('Iframe is not truly cross-origin');
+  console.log('CHROME_CROSS_ORIGIN_BROWSER_ISOLATION_PASS');
+
+  let embeddedField=null,embeddedOpen=null;
+  for(let i=0;i<22;i++){
+    const scan=runLocal({op:'form_scan',tabId});
+    embeddedField=scan.fields?.find(f=>f.name==='embedded-name'&&f.frameId>0&&f.frameUrl===embeddedUrl);
+    embeddedOpen=scan.buttons?.find(b=>b.text==='Open embedded dialog'&&b.frameId===embeddedField?.frameId);
+    if(embeddedField&&embeddedOpen)break;
+    await pause(180);
+  }
+  if(!embeddedField||!embeddedOpen||!/^frame:\d+:[A-Za-z0-9-]{8,100}:/.test(embeddedField.selector))
+    throw Error('Chrome extension failed to discover cross-origin embedded form and its button');
+  console.log('CHROME_CROSS_ORIGIN_IFRAME_FORM_SCAN_PASS');
+  const embeddedFill=runLocal({op:'fill_batch',tabId,
+    fields:[{selector:embeddedField.selector,value:'Verified iframe QA'}]});
+  if(embeddedFill.filled!==1||embeddedFill.failed!==0||embeddedFill.submitted!==false)
+    throw Error('Chrome failed to fill field in authorized cross-origin iframe');
+  console.log('CHROME_CROSS_ORIGIN_IFRAME_FORM_FILL_PASS');
+  const afterEmbeddedFill=runLocal({op:'form_scan',tabId});
+  const checked=afterEmbeddedFill.fields?.find(f=>f.name==='embedded-name'&&f.frameId===embeddedField.frameId);
+  if(checked?.hasValue!==true)throw Error('Embedded form did not retain verified value');
+  const openAgain=afterEmbeddedFill.buttons?.find(b=>b.text==='Open embedded dialog'&&b.frameId===embeddedField.frameId);
+  if(!openAgain)throw Error('Missing embedded modal trigger after form rescan');
+  runLocal({op:'click',tabId,selector:openAgain.selector});
+  const modalScan=runLocal({op:'form_scan',tabId});
+  const modalField=modalScan.fields?.find(f=>f.name==='embedded-note'&&f.frameId===embeddedField.frameId);
+  if(!modalField)throw Error('Cross-origin modal not scoped in frame scan');
+  const modalFill=runLocal({op:'fill_batch',tabId,fields:[
+    {selector:modalField.selector,value:'Cross origin modal verified'}
+  ]});
+  if(modalFill.filled!==1||modalFill.failed!==0)
+    throw Error('Cross-origin modal fill failed');
+  console.log('CHROME_CROSS_ORIGIN_IFRAME_MODAL_PASS');
+  const noSubmit=runLocal({op:'form_scan',tabId});
+  if(noSubmit.submitted!==false)throw Error('Cross-origin fixture was submitted');
+  // Original fixture cleanup follows.
+
   fixtureServer.closeAllConnections();
   await new Promise(resolve=>fixtureServer.close(resolve));
   fixtureServer=null;
+  iframeServer.closeAllConnections();
+  await new Promise(resolve=>iframeServer.close(resolve));
+  iframeServer=null;
 
   const revoke=await evaluate(call({action:'disable'}));
   if(revoke.error||revoke.response?.ok!==true)
@@ -226,5 +297,6 @@ try{
   console.log('CHROME_OWNER_REVOKES_PROFILE_ACCESS_PASS');
 }finally{
   if(fixtureServer){try{fixtureServer.closeAllConnections();fixtureServer.close()}catch{}}
+  if(iframeServer){try{iframeServer.closeAllConnections();iframeServer.close()}catch{}}
   try{ws.close()}catch{}
 }
