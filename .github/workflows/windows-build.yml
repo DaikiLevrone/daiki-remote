@@ -2,7 +2,19 @@ name: Windows Rust build (unsigned QA)
 on:
   push:
     branches: [main]
+    paths:
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "tools/scan-secrets.py"
+      - ".github/workflows/windows-build.yml"
   pull_request:
+    paths:
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "tools/scan-secrets.py"
+      - ".github/workflows/windows-build.yml"
   workflow_dispatch:
 
 permissions:
