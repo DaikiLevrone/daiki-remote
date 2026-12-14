@@ -121,10 +121,10 @@ try{
     '<label for="qa-name">QA name</label><input id="qa-name" name="qa-name" required>'+
     '<label for="qa-topic">QA topic</label><select id="qa-topic"><option value="">Choose</option><option value="safe">Safe</option></select>'+
     '<label for="qa-note">QA note</label><textarea id="qa-note"></textarea>'+
-    '<button type="button" id="qa-open-dialog" onclick="document.querySelector(\\'#qa-dialog\\').showModal()">Open dialog</button>'+
+    '<button type="button" id="qa-open-dialog" onclick="document.querySelector(\'#qa-dialog\').showModal()">Open dialog</button>'+
     '<button type="submit" id="qa-submit">Do not submit</button></form>'+
     '<dialog id="qa-dialog"><h2>QA dialog</h2><label for="qa-dialog-input">Dialog answer</label>'+
-    '<input id="qa-dialog-input"><button type="button" id="qa-close-dialog" onclick="this.closest(\\'dialog\\').close()">Close dialog</button></dialog>'+
+    '<input id="qa-dialog-input"><button type="button" id="qa-close-dialog" onclick="this.closest(\'dialog\').close()">Close dialog</button></dialog>'+
     '<script>globalThis.__qaSubmissions=0;document.getElementById("qa-form").addEventListener("submit",e=>{e.preventDefault();globalThis.__qaSubmissions++})</script>'+
     '</body></html>';
   fixtureServer=createServer((req,res)=>{
