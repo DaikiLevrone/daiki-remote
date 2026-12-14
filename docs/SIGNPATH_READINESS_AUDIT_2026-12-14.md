@@ -4,6 +4,8 @@
 
 ## Verified now
 
+Additional read/write Chrome form and modal QA passed in a disposable localhost browser fixture: [run 49328995971](https://github.com/DaikiLevrone/daiki-remote/actions/runs/49328995971) and merged [PR #6](https://github.com/DaikiLevrone/daiki-remote/pull/6). This is limited to `form_scan`, verified `fill_batch`, scoped dialog/click and zero submission, **not** a test of actual third-party forms or production backend operations.
+
 The complete Remote 1 .NET/Chrome workflow passed after merger to `main`: [run 49325278598](https://github.com/DaikiLevrone/daiki-remote/actions/runs/49325278598).
 
 | Requirement | Evidence | Verdict |
